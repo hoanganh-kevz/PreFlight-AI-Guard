@@ -3,999 +3,806 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#a50064" />
-    <title>Pre-Flight AI Guard · Kiểm tra trước khi mở ví</title>
-    <link rel="stylesheet" href="/assets/release.css" />
-    <script
-      defer
-      src="/assets/vendor/chart.umd.min.js"
-    ></script>
-    <style>
-      :root {
-        --pink: #a50064;
-        --plum: #681044;
-        --ink: #261923;
-        --muted: #746b75;
-        --line: #eadfe7;
-        --bg: #fff7fb;
-        --green: #087957;
-        --red: #c92a40;
-        --amber: #a85f00;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font:
-          15px/1.55 Inter,
-          Segoe UI,
-          Arial,
-          sans-serif;
-      }
-      button,
-      input,
-      textarea {
-        font: inherit;
-      }
-      button {
-        cursor: pointer;
-      }
-      button:disabled {
-        cursor: wait;
-        opacity: 0.55;
-      }
-      button:focus-visible,
-      summary:focus-visible,
-      textarea:focus-visible,
-      .drop:focus-visible {
-        outline: 3px solid #eeb6d7;
-        outline-offset: 3px;
-      }
-      header {
-        background: white;
-        border-bottom: 1px solid var(--line);
-      }
-      .topbar {
-        max-width: 1280px;
-        margin: auto;
-        min-height: 84px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 18px;
-        padding: 16px 28px;
-      }
-      .brand {
-        min-width: 0;
-        display: flex;
-        gap: 12px;
-        align-items: center;
-      }
-      .logo {
-        width: 43px;
-        height: 46px;
-        background: var(--pink);
-        color: white;
-        border-radius: 13px;
-        display: grid;
-        place-items: center;
-        font-size: 25px;
-      }
-      .brand strong {
-        font-size: 19px;
-        letter-spacing: -0.5px;
-      }
-      .brand small {
-        display: block;
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .system {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 12px;
-        color: var(--muted);
-      }
-      .dot {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-        background: #d97706;
-      }
-      .dot.ready {
-        background: var(--green);
-      }
-      main {
-        max-width: 1280px;
-        margin: auto;
-        padding: 32px 28px 20px;
-      }
-      .intro {
-        margin-bottom: 28px;
-      }
-      .intro h1 {
-        font-size: clamp(25px, 3vw, 34px);
-        line-height: 1.2;
-        letter-spacing: -1px;
-        margin: 0 0 9px;
-      }
-      .intro p {
-        margin: 0;
-        color: var(--muted);
-      }
-      .layout {
-        display: grid;
-        grid-template-columns: 390px minmax(0, 1fr);
-        gap: 24px;
-        align-items: start;
-      }
-      .panel {
-        min-width: 0;
-        background: white;
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        box-shadow: 0 4px 18px #68104405;
-      }
-      .left {
-        padding: 20px;
-      }
-      .section-title {
-        margin: 0 0 14px;
-        font-size: 17px;
-      }
-      .phone {
-        max-width: 320px;
-        margin: 0 auto 22px;
-        background: #fff7fb;
-        border: 7px solid #2c202a;
-        border-radius: 37px;
-        overflow: hidden;
-        position: relative;
-        box-shadow: 0 12px 24px #3015291a;
-      }
-      .phone-top {
-        background: var(--plum);
-        color: white;
-        padding: 9px 19px 22px;
-      }
-      .phone-status {
-        display: flex;
-        justify-content: space-between;
-        font-size: 10px;
-        margin-bottom: 24px;
-      }
-      .island {
-        height: 15px;
-        background: #2c202a;
-        width: 95px;
-        position: absolute;
-        left: 50%;
-        transform: translateX(-50%);
-        top: 0;
-        border-radius: 0 0 12px 12px;
-      }
-      .wallet-brand {
-        font-size: 16px;
-        font-weight: 700;
-        display: flex;
-        justify-content: space-between;
-      }
-      .wallet-brand span {
-        font-size: 11px;
-        opacity: 0.7;
-        font-weight: 400;
-      }
-      .phone-body {
-        padding: 19px 15px 15px;
-        min-height: 385px;
-      }
-      .greeting {
-        margin: 0 0 13px;
-        font-size: 14px;
-      }
-      .balance {
-        background: linear-gradient(130deg, #681044, #a50064);
-        color: white;
-        border-radius: 15px;
-        padding: 19px;
-      }
-      .balance small {
-        opacity: 0.8;
-        font-size: 11px;
-      }
-      .balance strong {
-        display: block;
-        font-size: 27px;
-        letter-spacing: -0.5px;
-        margin: 4px 0 13px;
-      }
-      .balance span {
-        font-size: 11px;
-        opacity: 0.75;
-      }
-      .app-card {
-        margin: 16px 0;
-        background: white;
-        border: 1px solid var(--line);
-        border-radius: 13px;
-        padding: 12px;
-        display: flex;
-        gap: 10px;
-        align-items: center;
-      }
-      .app-icon {
-        height: 38px;
-        width: 38px;
-        border-radius: 10px;
-        background: #f8e7f2;
-        display: grid;
-        place-items: center;
-        color: var(--pink);
-        font-size: 20px;
-        flex-shrink: 0;
-      }
-      .app-card strong {
-        font-size: 12px;
-        display: block;
-        overflow-wrap: anywhere;
-      }
-      .app-card small {
-        font-size: 10px;
-        color: var(--muted);
-      }
-      .phone-notice {
-        min-height: 53px;
-        font-size: 11px;
-        background: #fbf2f8;
-        padding: 10px;
-        border-radius: 9px;
-        color: var(--plum);
-      }
-      .phone-notice.blocked {
-        background: #fff0f0;
-        color: var(--red);
-      }
-      .phone-notice.safe {
-        background: #eaf8f1;
-        color: var(--green);
-      }
-      .primary {
-        border: 1px solid var(--pink);
-        background: var(--pink);
-        color: white;
-        border-radius: 10px;
-        padding: 11px 16px;
-        font-weight: 650;
-      }
-      .secondary {
-        border: 1px solid var(--line);
-        background: white;
-        border-radius: 10px;
-        color: var(--ink);
-        padding: 10px 13px;
-      }
-      .wallet-button {
-        width: 100%;
-        margin-top: 14px;
-        font-size: 12px;
-      }
-      .home-bar {
-        height: 4px;
-        background: #2c202a;
-        width: 95px;
-        border-radius: 4px;
-        margin: 12px auto;
-      }
-      .scenarios {
-        display: grid;
-        gap: 8px;
-      }
-      .scenario {
-        display: flex;
-        align-items: center;
-        text-align: left;
-        gap: 11px;
-        background: white;
-        border: 1px solid var(--line);
-        border-radius: 11px;
-        padding: 12px;
-      }
-      .scenario:hover,
-      .scenario.selected {
-        border-color: var(--pink);
-        background: #fff7fb;
-      }
-      .scenario .symbol {
-        width: 31px;
-        height: 31px;
-        flex-shrink: 0;
-        border-radius: 8px;
-        display: grid;
-        place-items: center;
-        background: #faeaf4;
-        color: var(--pink);
-      }
-      .scenario strong {
-        display: block;
-        font-size: 12px;
-      }
-      .scenario small {
-        display: block;
-        font-size: 11px;
-        color: var(--muted);
-      }
-      .drop {
-        display: block;
-        margin-top: 18px;
-        border: 1px dashed #ceabc1;
-        border-radius: 12px;
-        text-align: center;
-        padding: 20px 10px;
-        background: #fffafd;
-        cursor: pointer;
-      }
-      .drop.drag {
-        background: #f9e1f0;
-        border-color: var(--pink);
-      }
-      .drop strong {
-        display: block;
-        font-size: 12px;
-      }
-      .drop span {
-        font-size: 11px;
-        color: var(--muted);
-      }
-      input[type="file"] {
-        display: none;
-      }
-      .custom {
-        margin-top: 14px;
-        font-size: 12px;
-      }
-      .custom summary {
-        cursor: pointer;
-        color: var(--plum);
-        font-weight: 600;
-      }
-      .custom textarea {
-        width: 100%;
-        height: 148px;
-        margin: 10px 0;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 10px;
-        font:
-          11px/1.5 Consolas,
-          monospace;
-        resize: vertical;
-      }
-      .custom button {
-        width: 100%;
-        font-size: 12px;
-      }
-      .right {
-        min-width: 0;
-        display: grid;
-        gap: 18px;
-      }
-      .telemetry {
-        padding: 24px;
-      }
-      .panel-head {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-      }
-      .panel-head h2 {
-        font-size: 18px;
-        margin: 0;
-      }
-      .runtime {
-        background: #f8f4f7;
-        color: var(--muted);
-        font-size: 10px;
-        border-radius: 6px;
-        padding: 4px 8px;
-      }
-      .scan-state {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        color: var(--muted);
-        font-size: 12px;
-        margin-top: 12px;
-        min-height: 22px;
-      }
-      .spinner {
-        width: 13px;
-        height: 13px;
-        border: 2px solid #ead9e3;
-        border-top-color: var(--pink);
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-        display: none;
-      }
-      .busy .spinner {
-        display: inline-block;
-      }
-      @keyframes spin {
-        to {
-          transform: rotate(360deg);
-        }
-      }
-      .overview {
-        display: grid;
-        grid-template-columns: 180px minmax(0, 1fr);
-        gap: 22px;
-        align-items: center;
-        margin: 18px 0;
-      }
-      .gauge {
-        --score: 0;
-        --tone: var(--pink);
-        width: 170px;
-        height: 170px;
-        background: conic-gradient(
-          var(--tone) calc(var(--score) * 1%),
-          #f2e8ef 0
-        );
-        border-radius: 50%;
-        padding: 12px;
-        display: grid;
-        place-items: center;
-        transition: background 0.3s;
-      }
-      .gauge-inner {
-        background: white;
-        border-radius: 50%;
-        width: 146px;
-        height: 146px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-direction: column;
-      }
-      .gauge strong {
-        font-size: 43px;
-        font-weight: 750;
-        line-height: 1.1;
-      }
-      .gauge small {
-        font-size: 11px;
-        color: var(--muted);
-        margin-top: 7px;
-      }
-      .summary-label {
-        font-size: 11px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        color: var(--muted);
-      }
-      .summary-value {
-        font-size: 20px;
-        font-weight: 700;
-        margin: 3px 0 10px;
-      }
-      .latency {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 7px;
-      }
-      .chip {
-        font-size: 11px;
-        border: 1px solid var(--line);
-        border-radius: 7px;
-        padding: 5px 8px;
-        color: var(--muted);
-      }
-      .banner {
-        border: 1px solid var(--line);
-        background: #fbf7fa;
-        border-radius: 12px;
-        padding: 15px 17px;
-      }
-      .banner strong {
-        display: block;
-        font-size: 14px;
-        margin-bottom: 3px;
-      }
-      .banner p {
-        font-size: 12px;
-        color: var(--muted);
-        margin: 0;
-      }
-      .banner.safe {
-        background: #edf9f2;
-        border-color: #bce5cf;
-        color: var(--green);
-      }
-      .banner.warning {
-        background: #fff9eb;
-        border-color: #efd395;
-        color: var(--amber);
-      }
-      .banner.critical {
-        background: #fff0f2;
-        border-color: #f4bdc6;
-        color: var(--red);
-      }
-      .banner.safe p,
-      .banner.warning p,
-      .banner.critical p {
-        color: inherit;
-      }
-      .xai {
-        padding: 24px;
-      }
-      .subcopy {
-        font-size: 12px;
-        color: var(--muted);
-        margin: 5px 0 16px;
-      }
-      .empty {
-        padding: 32px 12px;
-        text-align: center;
-        border: 1px dashed var(--line);
-        border-radius: 12px;
-        color: var(--muted);
-        font-size: 12px;
-      }
-      .chart-wrap {
-        height: 185px;
-        margin-bottom: 16px;
-        display: none;
-      }
-      .reason-list {
-        display: grid;
-        gap: 10px;
-      }
-      .reason {
-        border: 1px solid var(--line);
-        border-radius: 11px;
-        padding: 12px;
-      }
-      .reason-head {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        align-items: center;
-        font-size: 12px;
-        font-weight: 650;
-      }
-      .shap-number {
-        color: var(--red);
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-      .shap-number.negative {
-        color: var(--green);
-      }
-      .reason p {
-        color: var(--muted);
-        font-size: 11px;
-        margin: 6px 0;
-      }
-      .bar-track {
-        height: 4px;
-        background: #f4eaf1;
-        border-radius: 3px;
-        overflow: hidden;
-      }
-      .bar-fill {
-        height: 100%;
-        background: var(--pink);
-        border-radius: 3px;
-      }
-      .benchmark {
-        padding: 24px;
-      }
-      .table-scroll {
-        overflow-x: auto;
-      }
-      table {
-        border-collapse: collapse;
-        width: 100%;
-        font-size: 11px;
-        white-space: nowrap;
-      }
-      th {
-        text-align: left;
-        color: var(--muted);
-        font-weight: 500;
-        padding: 10px 8px;
-        border-bottom: 1px solid var(--line);
-      }
-      td {
-        padding: 12px 8px;
-        border-bottom: 1px solid #f3edf1;
-      }
-      tbody tr.selected {
-        background: #fff3fa;
-        font-weight: 650;
-        color: var(--plum);
-      }
-      .error {
-        background: #fff0f2;
-        color: #a91732;
-        padding: 12px;
-        border-radius: 9px;
-        font-size: 12px;
-        margin-top: 12px;
-        display: none;
-      }
-      .warnings {
-        margin-top: 14px;
-        font-size: 11px;
-        color: var(--muted);
-      }
-      .warnings ul {
-        padding-left: 17px;
-      }
-      .foot {
-        font-size: 11px;
-        color: var(--muted);
-        margin: 22px 0 0;
-        padding: 16px 0;
-        border-top: 1px solid var(--line);
-      }
-      .foot a {
-        color: var(--pink);
-      }
-      .wallet-open {
-        color: var(--green);
-        font-weight: 650;
-      }
-      .sr {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        padding: 0;
-        margin: -1px;
-        overflow: hidden;
-        clip: rect(0, 0, 0, 0);
-        white-space: nowrap;
-        border: 0;
-      }
-      @media (max-width: 960px) {
-        .layout {
-          grid-template-columns: 340px minmax(0, 1fr);
-        }
-        .overview {
-          grid-template-columns: minmax(0, 1fr);
-          text-align: center;
-        }
-        .gauge {
-          margin: auto;
-        }
-        .latency {
-          justify-content: center;
-        }
-        .telemetry,
-        .xai,
-        .benchmark {
-          padding: 19px;
-        }
-      }
-      @media (max-width: 720px) {
-        .topbar {
-          padding: 14px 18px;
-          min-height: 74px;
-        }
-        .brand strong {
-          font-size: 16px;
-        }
-        .brand small {
-          font-size: 10px;
-        }
-        .system {
-          max-width: 115px;
-          font-size: 10px;
-        }
-        main {
-          padding: 24px 16px;
-        }
-        .layout {
-          grid-template-columns: 1fr;
-        }
-        .intro {
-          margin-bottom: 20px;
-        }
-        .phone {
-          max-width: 310px;
-        }
-        .overview {
-          grid-template-columns: 160px minmax(0, 1fr);
-          text-align: left;
-          gap: 12px;
-        }
-        .gauge {
-          width: 150px;
-          height: 150px;
-          padding: 10px;
-        }
-        .gauge-inner {
-          width: 130px;
-          height: 130px;
-        }
-        .latency {
-          justify-content: flex-start;
-        }
-        .summary-value {
-          font-size: 17px;
-        }
-        .left {
-          padding: 18px;
-        }
-        .phone-body {
-          min-height: 365px;
-        }
-      }
-      @media (max-width: 380px) {
-        .overview {
-          grid-template-columns: 1fr;
-          text-align: center;
-        }
-        .latency {
-          justify-content: center;
-        }
-        .runtime {
-          display: none;
-        }
-        .brand small {
-          max-width: 160px;
-        }
-        .system {
-          max-width: 85px;
-        }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        * {
-          animation: none !important;
-          transition: none !important;
-        }
-      }
-    </style>
+    <meta name="theme-color" content="#071d29" />
+    <meta
+      name="description"
+      content="ScamGuard Security Lab - kiểm tra an toàn ứng dụng trước khi mở ví điện tử. Nguyên mẫu nghiên cứu chạy cục bộ."
+    />
+    <title>ScamGuard AI | Security Lab</title>
+    <link rel="icon" type="image/png" href="/assets/brand/scamguard-mark.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Font Google nạp không chặn: có Internet thì dùng DM Sans/Manrope, offline thì dùng Arial. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap"
+      media="print"
+      onload="this.media='all'"
+    />
+    <link rel="stylesheet" href="/assets/scamguard.css" />
+    <script defer src="/assets/vendor/chart.umd.min.js"></script>
   </head>
-  <body data-mode="simulation" data-stage="launch">
-    <header>
-      <div class="topbar">
+  <body data-page="overview" data-mode="simulation" data-stage="launch">
+    <div class="app">
+      <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
         <div class="brand">
-          <div class="logo" aria-hidden="true">⛨</div>
-          <div>
-            <strong>Pre-Flight AI Guard</strong
-            ><small>Kiểm tra ứng dụng trước khi mở ví</small>
-          </div>
+          <img
+            class="brand-logo"
+            src="/assets/brand/scamguard-logo-light.png"
+            alt="ScamGuard AI - Pre-Flight Security"
+            width="950"
+            height="249"
+          />
         </div>
-        <div class="system">
-          <span class="dot" id="health-dot"></span
-          ><span id="health-text">Đang kết nối hệ thống</span>
+        <div class="slabel">WORKSPACE</div>
+        <button class="nav active" data-page="overview" aria-current="page">
+          <span data-icon="grid"></span>Tổng quan
+        </button>
+        <button class="nav" data-page="scan">
+          <span data-icon="scan"></span>Quét bảo mật
+        </button>
+        <button class="nav" data-page="apps">
+          <span data-icon="layers"></span>Phân tích ứng dụng
+        </button>
+        <button class="nav" data-page="report">
+          <span data-icon="chart"></span>Báo cáo &amp; giải thích
+        </button>
+        <div class="slabel">SUPPORT</div>
+        <button class="nav" data-page="about">
+          <span data-icon="info"></span>Giới thiệu dự án
+        </button>
+        <button class="nav" data-page="guide">
+          <span data-icon="life"></span>Hướng dẫn xử lý
+        </button>
+        <button class="nav" data-page="settings">
+          <span data-icon="settings"></span>Cài đặt demo
+        </button>
+        <div class="sidebottom">
+          <div class="tag demo-tag">● DEMO MODE</div>
+          <p>
+            Môi trường thử nghiệm cục bộ. Không truy cập hệ thống MoMo hoặc
+            quét ứng dụng trên máy thật.
+          </p>
+          <span class="tiny">V 1.0 · Prototype</span>
         </div>
-      </div>
-    </header>
-    <main>
-      <div class="intro">
-        <h1>Mở ví an tâm hơn.</h1>
-        <p>
-          Nhận diện tín hiệu chiếm quyền Trợ năng từ ứng dụng mang tên công cụ
-          AI.
-        </p>
-      </div>
-      <nav class="mode-tabs" aria-label="Chế độ kiểm tra">
-<button id="mode-simulation" class="active" aria-pressed="true">A · Mô phỏng AI</button>
-<button id="mode-static" aria-pressed="false">B · Kiểm tra APK thật</button>
-</nav>
-<p id="mode-disclosure" class="disclosure">synthetic_v1 · Điểm AI và SHAP được đánh giá trên dữ liệu tổng hợp. Chỉ chặn trong ví mô phỏng.</p>
-<nav class="journey" aria-label="Các bước bảo vệ">
-<button data-stage="launch" aria-current="step"><b>01</b> Chuẩn bị mở ví</button>
-<button data-stage="scan"><b>02</b> Kiểm tra</button>
-<button data-stage="results"><b>03</b> Kết quả &amp; giải thích</button>
-<button data-stage="remediation"><b>04</b> Hướng xử lý</button>
-</nav>
-<div class="layout" id="simulation-layout">
-        <section class="panel left" aria-label="Mô phỏng ví và chọn ứng dụng">
-          <div class="phone">
-            <div class="island"></div>
-            <div class="phone-top">
-              <div class="phone-status">
-                <span>9:41</span><span>▰ ▰ 100%</span>
-              </div>
-              <div class="wallet-brand">
-                Pre-Flight Wallet <span>Ví mô phỏng</span>
-              </div>
+      </aside>
+      <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+      <main class="main">
+        <header class="topbar">
+          <div class="topleft">
+            <button
+              class="mobilemenu"
+              id="mobilemenu"
+              aria-label="Mở menu"
+              aria-controls="sidebar"
+              aria-expanded="false"
+            >
+              <span data-icon="menu"></span>
+            </button>
+            <img
+              class="topmark"
+              src="/assets/brand/scamguard-mark.png"
+              alt=""
+              width="32"
+              height="32"
+            />
+            <div class="crumb">
+              <span class="crumb-root">SCAMGUARD / </span
+              ><b id="crumb">Tổng quan</b>
             </div>
-            <div class="phone-body">
-              <p class="greeting">Xin chào, Minh Anh</p>
-              <div class="balance">
-                <small>Số dư ví mô phỏng</small
-                ><strong id="balance">••••••••</strong
-                ><span>Kiểm tra bảo mật trước khi hiển thị</span>
-              </div>
-              <div class="app-card">
-                <div class="app-icon" aria-hidden="true">✧</div>
-                <div>
-                  <strong id="app-name">Chưa chọn ứng dụng</strong
-                  ><small id="app-meta"
-                    >Chọn kịch bản hoặc tải APK bên dưới</small
-                  >
+          </div>
+          <div class="topright">
+            <span class="status"
+              ><span class="dot" id="health-dot"></span
+              ><span id="health-text">Đang kết nối hệ thống</span></span
+            >
+            <button class="btn outline small" id="helpTop">
+              <span data-icon="help"></span
+              ><span class="btn-label">Hướng dẫn</span>
+            </button>
+            <div class="avatar" aria-hidden="true">SG</div>
+          </div>
+        </header>
+        <div class="content">
+          <nav class="mode-tabs" aria-label="Chế độ phân tích">
+            <button id="mode-simulation" class="active" aria-pressed="true">
+              A · Mô phỏng AI
+            </button>
+            <button id="mode-static" aria-pressed="false">
+              B · Kiểm tra APK thật
+            </button>
+          </nav>
+          <p id="mode-disclosure" class="disclosure">
+            synthetic_v1 · Điểm AI và SHAP được đánh giá trên dữ liệu tổng
+            hợp. Chỉ chặn trong ví mô phỏng.
+          </p>
+
+          <!-- 1. Tổng quan -->
+          <section class="page active" id="page-overview">
+            <div class="hero">
+              <div class="hero-body">
+                <div class="eyebrow">PRE-FLIGHT SECURITY · VERSION 01</div>
+                <h1>Một bước kiểm tra.<br />Một lớp an tâm.</h1>
+                <p>
+                  Chủ động nhận diện dấu hiệu ứng dụng nguy hiểm trước khi
+                  truy cập ví điện tử. Xem cảnh báo, hiểu nguyên nhân và biết
+                  chính xác bước cần xử lý.
+                </p>
+                <div class="actions">
+                  <button class="btn primary" id="cta-scan" data-go="scan">
+                    <span data-icon="scan"></span>Bắt đầu quét thử
+                  </button>
+                  <button class="btn white" id="watchFlow">
+                    <span data-icon="play"></span>Xem luồng hoạt động
+                  </button>
                 </div>
               </div>
-              <div class="phone-notice" id="phone-notice" role="status">
-                Ví đang chờ kiểm tra trước khi mở.
+              <div class="hero-art" aria-hidden="true">
+                <div class="orb" data-icon="shield"></div>
+                <div class="orbit one">✓ Permission Scan</div>
+                <div class="orbit two">✦ Explainable Risk</div>
               </div>
-              <button class="primary wallet-button" id="wallet-button" disabled>
-                Mở ví mô phỏng
+            </div>
+            <div class="sectionHead">
+              <h2>Tình trạng phòng vệ</h2>
+              <span class="tag neutral"
+                >Dữ liệu tổng hợp · Không phải máy thật</span
+              >
+            </div>
+            <div class="grid cols4">
+              <div class="stat">
+                <div class="kpirow">
+                  <div class="spark" data-icon="layers"></div>
+                  <span class="label">Kịch bản mô phỏng</span>
+                </div>
+                <div class="value" id="stat-scenarios">00</div>
+                <div class="micro">AI chỉnh ảnh, AI Voice Pro, Trojan ngân hàng</div>
+              </div>
+              <div class="stat">
+                <div class="kpirow">
+                  <div class="spark" data-icon="shield"></div>
+                  <span class="label">Mô hình đang chạy</span>
+                </div>
+                <div class="value" id="stat-model">-</div>
+                <div class="micro" id="stat-model-note">Đang đọc từ API</div>
+              </div>
+              <div class="stat">
+                <div class="kpirow">
+                  <div class="spark" data-icon="alert"></div>
+                  <span class="label">Bằng chứng APK tĩnh</span>
+                </div>
+                <div class="value" id="stat-static">-</div>
+                <div class="micro" id="stat-static-note">Đang đọc từ API</div>
+              </div>
+              <div class="stat">
+                <div class="kpirow">
+                  <div class="spark" data-icon="history"></div>
+                  <span class="label">Lượt quét đã lưu</span>
+                </div>
+                <div class="value" id="scanCount">00</div>
+                <div class="micro">Lưu tại trình duyệt này</div>
+              </div>
+            </div>
+            <div class="sectionHead">
+              <h2>ScamGuard hoạt động như thế nào?</h2>
+              <button class="btn ghost small" id="cta-about" data-go="about">
+                AI nằm ở đâu? <span data-icon="chevron"></span>
               </button>
             </div>
-            <div class="home-bar"></div>
-          </div>
-          <h2 class="section-title">Ứng dụng cần kiểm tra</h2>
-          <div class="scenarios">
-            <button class="scenario" data-scenario="benign_ai_photo">
-              <span class="symbol" aria-hidden="true">▧</span
-              ><span
-                ><strong>AI chỉnh ảnh · mô phỏng lành tính</strong
-                ><small>Máy ảnh, thu âm và kết nối mạng</small></span
-              ></button
-            ><button
-              class="scenario"
-              data-scenario="fake_ai_trojan_accessibility"
-            >
-              <span class="symbol" aria-hidden="true">♬</span
-              ><span
-                ><strong>AI Voice Pro · mô phỏng nghi ngờ</strong
-                ><small>Trợ năng, lớp phủ và xử lý SMS</small></span
-              ></button
-            ><button class="scenario" data-scenario="stealth_overlay_malware">
-              <span class="symbol" aria-hidden="true">◈</span
-              ><span
-                ><strong>Trojan ngân hàng · mô phỏng</strong
-                ><small
-                  >Chiếm giao diện qua Trợ năng, không dùng SMS</small
-                ></span
-              >
-            </button>
-          </div>
-          <details class="custom">
-            <summary>Mô phỏng tùy chỉnh &amp; tương thích cũ</summary>
-            <p class="scope-note">Scanner 35 chiều bên dưới chỉ dùng synthetic_v1 để tương thích. Chọn chế độ B để xem bằng chứng static_v2 không có điểm malware.</p>
-            <label class="drop" id="drop-zone" tabindex="0" role="button" for="apk-file"><strong>APK thử nghiệm · scanner cũ</strong><span>Chỉ mô phỏng với model tổng hợp · tối đa 25 MiB</span></label>
-            <input id="apk-file" type="file" accept=".apk" hidden>
-            <span id="upload-name" class="subcopy" aria-live="polite"></span>
-            <label class="sr" for="custom-json">Cấu hình ứng dụng JSON</label
-            ><textarea id="custom-json" spellcheck="false">
-{"app_name":"AI thử nghiệm","permissions":["CAMERA","INTERNET"],"api_calls":["HttpURLConnection"],"min_sdk_version":29}</textarea
-            ><button class="secondary" id="custom-button">
-              Quét cấu hình tùy chỉnh
-            </button>
-          </details>
-          <div class="error" id="error" role="alert"></div>
-        </section>
-        <div class="right">
-<section class="panel launch-card stage-launch">
-<p class="eyebrow">PRE-FLIGHT SECURITY</p><h2>Kiểm tra ứng dụng<br>trước khi mở ví</h2>
-<p>Chọn ứng dụng ở bên trái. Mô hình trả điểm rủi ro và SHAP, sau đó ví mô phỏng cho phép mở, yêu cầu xác minh hoặc giữ thao tác.</p>
-<div class="launch-facts"><strong>01</strong><span>Chọn kịch bản AI</span><strong>02</strong><span>Xem bằng chứng và lý do</span><strong>03</strong><span>Chọn cách xử lý phù hợp</span></div>
-<p class="scope-note">Bản demo không kết nối MoMo, không truy cập tài khoản và không khóa ví ngoài trình duyệt.</p>
-</section>
-<section class="panel progress-card stage-scan"><span class="spinner"></span><h2>Đang thực hiện Pre-Flight</h2><p>Đang chờ phản hồi thực tế từ API. Thời gian toàn yêu cầu được đo riêng với thời gian suy luận.</p></section>
-          <section class="panel telemetry stage-results" id="scan-screen">
-            <div class="panel-head">
-              <h2>Kết quả kiểm tra</h2>
-              <span class="runtime" id="runtime">ONNX Runtime · CPU</span>
-            </div>
-            <div class="scan-state" id="scan-state" aria-live="polite">
-              <span class="spinner"></span
-              ><span id="scan-text">Sẵn sàng tiếp nhận ứng dụng</span>
-            </div>
-            <div class="overview">
-              <div class="gauge" id="gauge">
-                <div class="gauge-inner">
-                  <strong id="risk-score">-</strong
-                  ><small>Điểm rủi ro / 100</small>
-                </div>
+            <div class="grid cols3">
+              <div class="card">
+                <div class="num">01</div>
+                <h3 style="margin-top: 20px">Kiểm tra trước khi mở ví</h3>
+                <p>
+                  Ví mô phỏng chỉ mở khi mô hình synthetic_v1 cho kết quả
+                  ALLOW. Kết quả VERIFY hoặc BLOCK giữ ví ở trạng thái khóa.
+                </p>
               </div>
-              <div>
-                <span class="summary-label">Mức đánh giá</span>
-                <div class="summary-value" id="threat-label">
-                  Chưa có kết quả
-                </div>
-                <div class="latency">
-                  <span class="chip" id="latency">Chưa đo suy luận</span
-                  ><span class="chip" id="model-name">Đang nạp mô hình</span>
-                </div>
-                <p class="subcopy" id="scan-detail">
-                  35 đặc trưng quyền, API và metadata.
+              <div class="card">
+                <div class="num">02</div>
+                <h3 style="margin-top: 20px">Giải thích rủi ro</h3>
+                <p>
+                  SHAP cho biết từng tín hiệu như quyền Trợ năng, SMS hay API
+                  điều khiển giao diện làm điểm rủi ro tăng hay giảm.
+                </p>
+              </div>
+              <div class="card">
+                <div class="num">03</div>
+                <h3 style="margin-top: 20px">Hướng dẫn hành động</h3>
+                <p>
+                  Chuyển người dùng đến checklist tắt quyền nguy hiểm, gỡ ứng
+                  dụng và kiểm tra lại.
                 </p>
               </div>
             </div>
-            <div class="banner" id="action-banner" role="status">
-              <strong id="action-title">Kiểm tra trước khi mở ví</strong>
-              <p id="action-description">
-                Chọn một ứng dụng để nhận đánh giá và giải thích.
+            <div class="quickbox">
+              <strong>Trải nghiệm nhanh kịch bản đáng ngờ</strong>
+              <p>
+                Chạy kịch bản “AI Voice Pro” để xem mô hình đánh giá, lý do
+                SHAP và hướng xử lý.
+              </p>
+              <div class="actions" style="margin-top: 13px">
+                <button class="btn dark small" id="quickThreat">
+                  Thử AI Voice Pro
+                </button>
+                <button class="btn outline small" data-go="apps">
+                  Kiểm tra APK tĩnh
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Quét bảo mật: điện thoại ví mô phỏng + kết quả mô hình -->
+          <section class="page" id="page-scan">
+            <div class="eyebrow">SECURITY CHECKPOINT</div>
+            <h1>Kiểm tra bảo mật trước khi mở ví</h1>
+            <p class="sub">
+              Chọn một kịch bản ứng dụng. Mô hình synthetic_v1 trả điểm rủi ro
+              và giải thích SHAP; ví mô phỏng trên điện thoại chỉ mở khi kết
+              quả là ALLOW.
+            </p>
+            <div class="layout" id="simulation-layout">
+              <section class="panel left" aria-label="Mô phỏng ví và chọn ứng dụng">
+                <div class="phone">
+                  <div class="island"></div>
+                  <div class="phone-top">
+                    <div class="phone-status">
+                      <span>9:41</span><span>▰ ▰ 100%</span>
+                    </div>
+                    <div class="wallet-brand">
+                      Pre-Flight Wallet <span>Ví mô phỏng</span>
+                    </div>
+                  </div>
+                  <div class="phone-body">
+                    <p class="greeting">Xin chào, Minh Anh</p>
+                    <div class="balance">
+                      <small>Số dư ví mô phỏng</small
+                      ><strong id="balance">••••••••</strong
+                      ><span>Kiểm tra bảo mật trước khi hiển thị</span>
+                    </div>
+                    <div class="app-card">
+                      <div class="app-icon" aria-hidden="true">✧</div>
+                      <div>
+                        <strong id="app-name">Chưa chọn ứng dụng</strong
+                        ><small id="app-meta"
+                          >Chọn kịch bản hoặc tải APK bên dưới</small
+                        >
+                      </div>
+                    </div>
+                    <div class="phone-notice" id="phone-notice" role="status">
+                      Ví đang chờ kiểm tra trước khi mở.
+                    </div>
+                    <button class="btn primary wallet-button" id="wallet-button" disabled>
+                      Mở ví mô phỏng
+                    </button>
+                  </div>
+                  <div class="home-bar"></div>
+                </div>
+                <h2 class="section-title">Ứng dụng cần kiểm tra</h2>
+                <div class="scenarios">
+                  <button class="scenario" data-scenario="benign_ai_photo">
+                    <span class="symbol" aria-hidden="true">▧</span
+                    ><span
+                      ><strong>AI chỉnh ảnh · mô phỏng lành tính</strong
+                      ><small>Máy ảnh, thu âm và kết nối mạng</small></span
+                    ></button
+                  ><button
+                    class="scenario"
+                    data-scenario="fake_ai_trojan_accessibility"
+                  >
+                    <span class="symbol" aria-hidden="true">♬</span
+                    ><span
+                      ><strong>AI Voice Pro · mô phỏng nghi ngờ</strong
+                      ><small>Trợ năng, lớp phủ và xử lý SMS</small></span
+                    ></button
+                  ><button class="scenario" data-scenario="stealth_overlay_malware">
+                    <span class="symbol" aria-hidden="true">◈</span
+                    ><span
+                      ><strong>Trojan ngân hàng · mô phỏng</strong
+                      ><small
+                        >Chiếm giao diện qua Trợ năng, không dùng SMS</small
+                      ></span
+                    >
+                  </button>
+                </div>
+                <details class="custom">
+                  <summary>Mô phỏng tùy chỉnh &amp; tương thích cũ</summary>
+                  <p class="scope-note">Scanner 35 chiều bên dưới chỉ dùng synthetic_v1 để tương thích. Chọn chế độ B để xem bằng chứng static_v2 không có điểm malware.</p>
+                  <label class="drop" id="drop-zone" tabindex="0" role="button" for="apk-file"><strong>APK thử nghiệm · scanner cũ</strong><span>Chỉ mô phỏng với model tổng hợp · tối đa 25 MiB</span></label>
+                  <input id="apk-file" type="file" accept=".apk" hidden>
+                  <span id="upload-name" class="subcopy" aria-live="polite"></span>
+                  <label class="sr" for="custom-json">Cấu hình ứng dụng JSON</label
+                  ><textarea id="custom-json" spellcheck="false">
+{"app_name":"AI thử nghiệm","permissions":["CAMERA","INTERNET"],"api_calls":["HttpURLConnection"],"min_sdk_version":29}</textarea
+                  ><button class="btn outline" id="custom-button">
+                    Quét cấu hình tùy chỉnh
+                  </button>
+                </details>
+                <div class="error" id="error" role="alert"></div>
+              </section>
+              <div class="right">
+                <section class="scanner" id="scanner" aria-label="Tiến trình kiểm tra">
+                  <div class="tag scanner-tag">● PRE-FLIGHT CHECK</div>
+                  <div class="scanring" id="scanring">
+                    <div class="inner">
+                      <b id="percent">0%</b><small id="scanStatus">CHỜ KIỂM TRA</small>
+                    </div>
+                  </div>
+                  <h2 id="scanTitle">Sẵn sàng kiểm tra</h2>
+                  <p id="scanDesc" aria-live="polite">
+                    Chọn một kịch bản để gửi tới API. Vòng tiến trình chạy theo
+                    phản hồi thật của máy chủ.
+                  </p>
+                  <div class="scancontrols">
+                    <button class="btn primary" id="rescan" disabled>
+                      <span data-icon="scan"></span>Quét lại
+                    </button>
+                    <button class="btn white" id="reset-scan">Làm mới</button>
+                  </div>
+                  <ul class="scansteps" aria-label="Các bước kiểm tra">
+                    <li><span>Trích xuất 35 đặc trưng</span><b class="tag neutral" id="step1">Đang chờ</b></li>
+                    <li><span>Suy luận ONNX · synthetic_v1</span><b class="tag neutral" id="step2">Đang chờ</b></li>
+                    <li><span>Giải thích SHAP &amp; chính sách mở ví</span><b class="tag neutral" id="step3">Đang chờ</b></li>
+                  </ul>
+                </section>
+                <section class="panel telemetry stage-results" id="scan-screen">
+                  <div class="panel-head">
+                    <h2>Kết quả kiểm tra</h2>
+                    <span class="runtime" id="runtime">ONNX Runtime · CPU</span>
+                  </div>
+                  <div class="scan-state" id="scan-state" aria-live="polite">
+                    <span class="spinner"></span
+                    ><span id="scan-text">Sẵn sàng tiếp nhận ứng dụng</span>
+                  </div>
+                  <div class="overview">
+                    <div class="gauge" id="gauge">
+                      <div class="gauge-inner">
+                        <strong id="risk-score">-</strong
+                        ><small>Điểm rủi ro / 100</small>
+                      </div>
+                    </div>
+                    <div>
+                      <span class="summary-label">Mức đánh giá</span>
+                      <div class="summary-value" id="threat-label">
+                        Chưa có kết quả
+                      </div>
+                      <div class="latency">
+                        <span class="chip" id="latency">Chưa đo suy luận</span
+                        ><span class="chip" id="model-name">Đang nạp mô hình</span>
+                      </div>
+                      <p class="subcopy" id="scan-detail">
+                        35 đặc trưng quyền, API và metadata.
+                      </p>
+                      <p class="e2e-measure" id="simulation-roundtrip"></p>
+                    </div>
+                  </div>
+                  <div class="banner" id="action-banner" role="status">
+                    <strong id="action-title">Kiểm tra trước khi mở ví</strong>
+                    <p id="action-description">
+                      Chọn một ứng dụng để nhận đánh giá và giải thích.
+                    </p>
+                  </div>
+                  <div class="result-actions">
+                    <button class="btn danger small remediation-link" id="simulation-remediation">
+                      Xem hướng xử lý
+                    </button>
+                    <button class="btn outline small" data-go="report">
+                      Xem báo cáo
+                    </button>
+                  </div>
+                  <div class="warnings" id="warnings"></div>
+                </section>
+                <section class="panel xai stage-results" id="explain-screen">
+                  <div class="panel-head">
+                    <h2>Vì sao có đánh giá này?</h2>
+                    <span class="runtime" id="shap-method">SHAP</span>
+                  </div>
+                  <p class="subcopy" id="shap-note">
+                    Đóng góp thực tế của từng đặc trưng vào dự đoán mô hình.
+                  </p>
+                  <div class="empty" id="xai-empty">
+                    Kết quả giải thích sẽ xuất hiện sau khi quét.
+                  </div>
+                  <div class="chart-wrap" id="chart-wrap">
+                    <canvas
+                      id="shap-chart"
+                      aria-label="Biểu đồ đóng góp SHAP"
+                    ></canvas>
+                  </div>
+                  <div class="reason-list" id="reasons"></div>
+                </section>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Phân tích ứng dụng: kiểm tra APK tĩnh static_v2 -->
+          <section class="page" id="page-apps">
+            <div class="eyebrow">APPLICATION INTELLIGENCE</div>
+            <h1>Phân tích ứng dụng · APK tĩnh</h1>
+            <p class="sub">
+              Tải một tệp APK để đọc khai báo quyền, dịch vụ Trợ năng và tham
+              chiếu API. Có thể thử bằng các APK mẫu vô hại trong thư mục
+              data/fixtures/static_v2 của dự án.
+            </p>
+            <section id="static-layout" class="inspection-layout" hidden>
+              <div class="panel inspection-input">
+                <p class="eyebrow">STATIC INSPECTION</p>
+                <h2>APK được đọc,<br />không được chạy</h2>
+                <p>Kiểm tra khai báo quyền, dịch vụ Trợ năng và tham chiếu API. Không có classifier malware ở chế độ này.</p>
+                <label class="drop" id="static-drop" for="static-file" tabindex="0" role="button"><span class="drop-icon" data-icon="download"></span><strong>Chọn hoặc kéo thả APK</strong><span>Tối đa 25 MiB · chỉ phân tích tĩnh</span></label>
+                <input id="static-file" type="file" accept=".apk" hidden>
+                <p id="static-upload-name" class="subcopy" aria-live="polite"></p>
+                <div id="static-error" class="error" role="alert"></div>
+                <p class="scope-note">Parser chạy trong tiến trình riêng; tệp không được cài hoặc thực thi. Trang demo không xác minh chữ ký nhà phát hành.</p>
+              </div>
+              <div class="right">
+                <section class="panel launch-card stage-launch"><p class="eyebrow">BẰNG CHỨNG TĨNH</p><h2>Biết điều gì đã khai báo.<br />Giữ rõ điều chưa biết.</h2><p>Kết quả gồm metadata và 32 quan sát PRESENT, ABSENT hoặc UNKNOWN. Một dịch vụ Trợ năng hợp lệ không đồng nghĩa với malware.</p><p class="scope-note">Phase 11: chưa đủ corpus APK có nhãn để huấn luyện classifier static_v2. Không chuyển 32 trường sang mô hình 35 hoặc 470 chiều.</p></section>
+                <section class="panel progress-card stage-scan"><span class="spinner"></span><h2>Đang đọc APK trong tiến trình riêng</h2><p>Cần thời gian đọc manifest, resource và DEX. Không phải phép suy luận ONNX dưới 50 ms.</p></section>
+                <section class="panel static-summary stage-results"><div class="panel-head"><h2>Kết quả kiểm tra tĩnh</h2><span class="runtime">static_v2 · 32 trường</span></div><div id="static-status" class="banner warning"><strong>Chưa có kết quả</strong><p>Chọn tệp APK để bắt đầu.</p></div><div class="latency"><span class="chip" id="static-processing">Chưa đo xử lý</span><span class="chip" id="static-roundtrip">Chưa đo toàn yêu cầu</span></div><dl id="static-metadata" class="metadata"></dl><p id="static-coverage" class="scope-note"></p><div class="result-actions"><button class="btn danger small remediation-link">Xem hướng xử lý</button><button class="btn outline small" data-go="report">Xem báo cáo</button></div></section>
+                <section class="panel stage-results static-rules"><div class="panel-head"><h2>Cảnh báo theo quy tắc</h2><span class="runtime">Không phải SHAP</span></div><div id="static-rules"></div></section>
+                <section class="panel stage-results feature-panel"><h2>Bằng chứng trích xuất</h2><p class="subcopy">PRESENT: quan sát có. ABSENT: đã xác nhận không có theo định nghĩa. UNKNOWN: chưa đủ dữ liệu, không thay bằng 0.</p><div class="feature-filters" role="group" aria-label="Lọc trạng thái"><button data-feature-filter="ALL" class="active">Tất cả</button><button data-feature-filter="PRESENT">Có</button><button data-feature-filter="ABSENT">Không có</button><button data-feature-filter="UNKNOWN">Chưa biết</button></div><div id="static-features"></div></section>
+              </div>
+            </section>
+          </section>
+
+          <!-- 4. Báo cáo & giải thích -->
+          <section class="page" id="page-report">
+            <div class="eyebrow">EXPLAINABLE SIGNALS</div>
+            <h1>Báo cáo &amp; giải thích kết quả</h1>
+            <p class="sub">
+              Xem lại kết quả gần nhất từ API. Với mô phỏng AI, các thanh đóng
+              góp là giá trị SHAP thật của mô hình synthetic_v1 (huấn luyện
+              trên dữ liệu tổng hợp). Với APK tĩnh, đây là bằng chứng trích
+              xuất và cảnh báo theo quy tắc, không phải SHAP.
+            </p>
+            <div class="filterrow report-switch" role="group" aria-label="Chọn loại kết quả">
+              <button class="filterbtn active" data-report="simulation" aria-pressed="true">Mô phỏng AI</button>
+              <button class="filterbtn" data-report="static" aria-pressed="false">Kiểm tra APK tĩnh</button>
+            </div>
+            <div class="grid cols2" style="margin-top: 18px">
+              <div class="card">
+                <div class="sectionHead" style="margin-top: 0">
+                  <h2>Phân tích rủi ro</h2>
+                  <span class="tag warn" id="report-kind-tag">MÔ PHỎNG AI</span>
+                </div>
+                <div id="signalBars"></div>
+                <div class="notice info" id="report-note" style="margin-top: 14px"></div>
+              </div>
+              <div class="card">
+                <h2>Hồ sơ phân tích</h2>
+                <div id="reportFacts"></div>
+                <div class="divider"></div>
+                <h3>Kết luận giải thích</h3>
+                <p id="reportConclusion"></p>
+                <div class="actions">
+                  <button class="btn dark" id="downloadReport">
+                    <span data-icon="download"></span>Xuất báo cáo JSON
+                  </button>
+                  <button class="btn outline" id="copyReport">
+                    Sao chép tóm tắt
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="sectionHead">
+              <h2>Đối chiếu mô hình</h2>
+              <span class="tag neutral">5.000 mẫu tổng hợp</span>
+            </div>
+            <div class="card benchmark">
+              <p class="subcopy" style="margin-top: 0">
+                FNR là tỷ lệ bỏ sót. Thời gian đo riêng suy luận ONNX sau khởi
+                động.
+              </p>
+              <div class="tablewrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Mô hình</th>
+                      <th>F1</th>
+                      <th>AUC</th>
+                      <th>FNR</th>
+                      <th>ONNX</th>
+                      <th>p99</th>
+                    </tr>
+                  </thead>
+                  <tbody id="benchmark-rows"></tbody>
+                </table>
+              </div>
+              <p class="subcopy" id="benchmark-note">
+                Đang đọc báo cáo benchmark.
               </p>
             </div>
-            <div class="warnings" id="warnings"></div>
+            <div class="sectionHead">
+              <h2>Lịch sử quét tại trình duyệt</h2>
+              <button class="btn outline small" id="clearHistory">
+                Xóa lịch sử
+              </button>
+            </div>
+            <div class="card" id="historyBox"></div>
           </section>
-          <section class="panel xai stage-results" id="explain-screen">
-            <div class="panel-head">
-              <h2>Vì sao có đánh giá này?</h2>
-              <span class="runtime" id="shap-method">SHAP</span>
+
+          <!-- 5. Giới thiệu dự án: AI nằm ở đâu, bám đề MoMo TechDay 2026 -->
+          <section class="page" id="page-about">
+            <div class="about-head">
+              <img
+                class="about-logo"
+                src="/assets/brand/scamguard-logo.png"
+                alt="ScamGuard AI - Pre-Flight Security"
+                width="950"
+                height="249"
+              />
+              <div>
+                <div class="eyebrow">MOMO TECHDAY 2026 · IMAGINE THE FUTURE WORKSPACE</div>
+                <h1>Giới thiệu dự án</h1>
+                <p class="sub">
+                  ScamGuard AI đặt một bước kiểm tra AI ngay trước khi ví điện
+                  tử mở: nếu trên máy có ứng dụng mang tên "công cụ AI" nhưng
+                  xin quyền Trợ năng, lớp phủ màn hình hoặc SMS để chiếm phiên
+                  thanh toán, người dùng được cảnh báo và giải thích bằng tiếng
+                  Việt trước khi mất tiền hoặc mã OTP.
+                </p>
+              </div>
             </div>
-            <p class="subcopy" id="shap-note">
-              Đóng góp thực tế của từng đặc trưng vào dự đoán mô hình.
-            </p>
-            <div class="empty" id="xai-empty">
-              Kết quả giải thích sẽ xuất hiện sau khi quét.
+
+            <div class="grid cols2" style="margin-top: 24px">
+              <div class="card">
+                <span class="tag bad">VẤN ĐỀ</span>
+                <h2 style="margin-top: 16px">Trojan ngân hàng đội lốt ứng dụng AI</h2>
+                <p>
+                  Ứng dụng giả mạo trợ lý AI, chỉnh ảnh hay giọng nói dụ người
+                  dùng bật quyền Trợ năng. Với quyền này, chúng đọc màn hình,
+                  vẽ lớp phủ lên ứng dụng ví và tự bấm thay người dùng. Người
+                  lớn tuổi hoặc người ít hiểu quyền kỹ thuật khó nhận ra mối
+                  nguy trước khi mở ví.
+                </p>
+              </div>
+              <div class="card">
+                <span class="tag">GIẢI PHÁP</span>
+                <h2 style="margin-top: 16px">Pre-Flight: kiểm tra trước khi mở ví</h2>
+                <p>
+                  Mô hình AI chấm điểm rủi ro từ quyền, lời gọi API và
+                  metadata của ứng dụng, giải thích từng lý do bằng SHAP, rồi
+                  quyết định ALLOW / VERIFY / BLOCK cho luồng mở ví. Người
+                  dùng nhận hướng dẫn xử lý cụ thể thay vì một cảnh báo chung
+                  chung.
+                </p>
+              </div>
             </div>
-            <div class="chart-wrap" id="chart-wrap">
-              <canvas
-                id="shap-chart"
-                aria-label="Biểu đồ đóng góp SHAP"
-              ></canvas>
+
+            <div class="sectionHead">
+              <h2>Bám sát đề bài cuộc thi</h2>
+              <span class="tag neutral">Chủ đề: Chống lừa đảo · An ninh mạng</span>
             </div>
-            <div class="reason-list" id="reasons"></div>
+            <div class="card">
+              <div class="tablewrap">
+                <table class="table contest-table">
+                  <thead>
+                    <tr>
+                      <th>Yêu cầu của đề</th>
+                      <th>ScamGuard AI đáp ứng thế nào</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><b>Thuộc ít nhất 1 chủ đề</b></td>
+                      <td><b>Chống lừa đảo</b>: cảnh báo ứng dụng giả mạo trước khi người dùng mất tiền hoặc OTP. <b>An ninh mạng</b>: phát hiện tổ hợp quyền và API nguy hiểm, đọc tĩnh APK để truy vết khai báo Trợ năng.</td>
+                    </tr>
+                    <tr>
+                      <td><b>Nêu rõ đối tượng người dùng</b></td>
+                      <td>Người dùng ví điện tử cá nhân, đặc biệt người lớn tuổi và người ít hiểu quyền Android. Đối tượng phụ: đội vận hành, bảo mật của ví, dùng API kiểm tra APK và báo cáo JSON.</td>
+                    </tr>
+                    <tr>
+                      <td><b>AI là thành phần cốt lõi</b></td>
+                      <td>Quyết định cho phép, xác minh hay chặn mở ví đến trực tiếp từ điểm của mô hình RandomForest (ONNX) và lời giải thích SHAP; bỏ mô hình thì không còn sản phẩm.</td>
+                    </tr>
+                    <tr>
+                      <td><b>Human Centered · AI Powered</b></td>
+                      <td>Giải thích bằng tiếng Việt, nêu 3 lý do chính, checklist 4 bước tự xử lý. AI chỉ đề xuất; con người quyết định và không có thao tác nào tự động thay đổi điện thoại.</td>
+                    </tr>
+                    <tr>
+                      <td><b>Sản phẩm dùng được</b></td>
+                      <td>Ứng dụng web và dịch vụ API (FastAPI, tài liệu tại <code>/docs</code>): mô phỏng ví, kiểm tra APK thật, báo cáo JSON, lịch sử quét.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="sectionHead">
+              <h2>AI nằm ở đâu?</h2>
+              <span class="tag warn">Mô hình đang chạy: <span id="about-model">synthetic_v1</span></span>
+            </div>
+            <div class="pipeline">
+              <div class="pipe-step">
+                <div class="num">1</div>
+                <strong>Thu tín hiệu</strong>
+                <p>Kịch bản, JSON hoặc APK được đổi thành 35 đặc trưng: quyền, lời gọi API, metadata.</p>
+                <code>src/feature_extractor.py</code>
+              </div>
+              <div class="pipe-step ai">
+                <div class="num">2</div>
+                <strong>Mô hình AI chấm điểm</strong>
+                <p>RandomForest, chọn từ 4 mô hình (LogisticRegression, RandomForest, XGBoost, LightGBM), chạy ONNX Runtime khoảng 0,2 ms.</p>
+                <code>models/synthetic_v1/best_model.onnx</code>
+              </div>
+              <div class="pipe-step ai">
+                <div class="num">3</div>
+                <strong>AI giải thích (SHAP)</strong>
+                <p>TreeExplainer tính mỗi đặc trưng làm điểm tăng hay giảm bao nhiêu, hiển thị thành biểu đồ và lý do.</p>
+                <code>src/explainability/shap_explainer.py</code>
+              </div>
+              <div class="pipe-step">
+                <div class="num">4</div>
+                <strong>Chính sách mở ví</strong>
+                <p>Điểm dưới 35: ALLOW. Từ 35 đến dưới 85: VERIFY. Từ 85: BLOCK. Ví mô phỏng chỉ mở khi ALLOW.</p>
+                <code>src/policy.py</code>
+              </div>
+              <div class="pipe-step">
+                <div class="num">5</div>
+                <strong>Hướng dẫn người dùng</strong>
+                <p>Kết quả, lý do, báo cáo và checklist xử lý trên giao diện này.</p>
+                <code>frontend/</code>
+              </div>
+            </div>
+            <div class="grid cols3" style="margin-top: 18px">
+              <div class="card">
+                <span class="tag">ĐANG CHẠY</span>
+                <h3 style="margin-top: 14px">synthetic_v1</h3>
+                <p>RandomForest 35 đặc trưng, huấn luyện trên 5.000 mẫu tổng hợp (4.000 train, 1.000 test). F1 trên tập test tổng hợp: 1,000 cho giữ ví và 0,984 cho chặn. Con số này chưa phản ánh tỷ lệ phát hiện ngoài đời.</p>
+              </div>
+              <div class="card">
+                <span class="tag neutral">NGHIÊN CỨU</span>
+                <h3 style="margin-top: 14px">real_v2</h3>
+                <p>LightGBM trên 470 đặc trưng hành vi động của bộ dữ liệu thật CICMalDroid 2020. Tập test: recall 98,25%, F1 0,968, FPR 9,5%. Chưa bật vì APK tĩnh không cho ra loại đặc trưng động này.</p>
+              </div>
+              <div class="card">
+                <span class="tag warn">KHÔNG DÙNG AI</span>
+                <h3 style="margin-top: 14px">static_v2</h3>
+                <p>Kiểm tra APK tĩnh 32 trường bằng Androguard và quy tắc minh bạch. Chưa có classifier vì chưa có APK Banking/SMS thật được gán nhãn đáng tin.</p>
+              </div>
+            </div>
+
+            <div class="sectionHead">
+              <h2>Công nghệ và thư viện mã nguồn mở</h2>
+            </div>
+            <div class="grid cols2">
+              <div class="card">
+                <h3>Máy chủ và AI</h3>
+                <p>Python 3.14, FastAPI, Uvicorn, Pydantic, python-multipart, scikit-learn, XGBoost, LightGBM, ONNX, skl2onnx, onnxmltools, ONNX Runtime, SHAP, NumPy, pandas, joblib, Androguard, defusedxml.</p>
+              </div>
+              <div class="card">
+                <h3>Giao diện, kiểm thử và tài sản</h3>
+                <p>HTML, CSS, JavaScript thuần, Chart.js; font DM Sans và Manrope (Google Fonts). Kiểm thử: pytest, httpx, Playwright, Ruff. Dữ liệu: bộ sinh dữ liệu tổng hợp của dự án, CICMalDroid 2020 (chỉ nghiên cứu), 4 APK mẫu vô hại tự biên dịch.</p>
+                <p><b>Công cụ AI hỗ trợ phát triển:</b> Claude Code, ChatGPT.</p>
+              </div>
+            </div>
           </section>
-          <section class="panel benchmark stage-results">
-            <div class="panel-head">
-              <h2>Đối chiếu mô hình</h2>
-              <span class="runtime">5.000 mẫu tổng hợp</span>
-            </div>
-            <p class="subcopy">
-              FNR là tỷ lệ bỏ sót. Thời gian đo riêng suy luận ONNX sau khởi
-              động.
+
+          <!-- 6. Hướng dẫn xử lý -->
+          <section class="page" id="page-guide">
+            <div class="eyebrow">INCIDENT RESPONSE</div>
+            <h1>Hướng dẫn xử lý nguy cơ</h1>
+            <p class="sub">
+              Một quy trình đơn giản để bạn kiểm tra và xử lý ứng dụng đang có
+              quyền Trợ năng đáng ngờ. Các bước chỉ là hướng dẫn; website
+              không thể thay đổi cài đặt của điện thoại.
             </p>
-            <div class="table-scroll">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mô hình</th>
-                    <th>F1</th>
-                    <th>AUC</th>
-                    <th>FNR</th>
-                    <th>ONNX</th>
-                    <th>p99</th>
-                  </tr>
-                </thead>
-                <tbody id="benchmark-rows"></tbody>
-              </table>
+            <section class="panel remediation-screen" id="remediation-screen"><p class="eyebrow">HƯỚNG XỬ LÝ</p><h2>Xác minh trước khi tiếp tục</h2><p id="remediation-context"></p><ol><li><strong>Đối chiếu ứng dụng.</strong> Kiểm tra nguồn tải và nhà phát hành chính thức. Tên có AI không chứng minh ứng dụng hợp lệ hoặc độc hại.</li><li><strong>Xem quyền và Trợ năng.</strong> Xác minh mục đích sử dụng trước khi thay đổi công cụ hỗ trợ mà bạn đang cần.</li><li><strong>Giữ thao tác khi còn nghi ngờ.</strong> Nhờ người tin cậy hỗ trợ; không chia sẻ mã OTP hoặc thông tin tài khoản theo yêu cầu của ứng dụng lạ.</li></ol><p class="scope-note">Đây là hướng dẫn. Trang web không thay đổi quyền Android, gỡ ứng dụng hoặc khóa tài khoản thật.</p><button class="btn primary" id="back-results">Quay lại kết quả</button></section>
+            <div class="grid cols2" style="margin-top: 24px">
+              <div class="card">
+                <h2>Checklist 4 bước</h2>
+                <p>Đánh dấu từng bước đã thực hiện trên thiết bị kiểm tra của bạn.</p>
+                <div id="guideItems" class="howto"></div>
+                <div class="actions">
+                  <button class="btn primary" id="guideDone" disabled>
+                    Xác nhận đã hoàn thành
+                  </button>
+                  <button class="btn outline" id="guideReset">
+                    Làm lại checklist
+                  </button>
+                </div>
+              </div>
+              <div>
+                <div class="card" style="background: #0b2f3d; color: white">
+                  <span class="tag" style="background: #164f54; color: #9ff7e1">PHÒNG NGỪA</span>
+                  <h2 style="color: white; margin-top: 20px">Đừng cấp quyền khi chưa hiểu rõ</h2>
+                  <p style="color: #b5cdd0">
+                    Quyền Trợ năng giúp ứng dụng tương tác với màn hình và điều
+                    khiển giao diện. Chỉ bật khi bạn tin tưởng ứng dụng và thật
+                    sự cần tính năng đó.
+                  </p>
+                  <button class="btn primary" id="returnScan">Quét thử lại</button>
+                </div>
+                <div class="card" style="margin-top: 17px">
+                  <h3>Khi nghi ngờ đã bị chiếm quyền</h3>
+                  <div class="stepitem">
+                    <div class="num" data-icon="wifi"></div>
+                    <div>
+                      <strong>Ngừng giao dịch nhạy cảm</strong>
+                      <p>Tạm dừng dùng ví hoặc ngân hàng đến khi thiết bị được kiểm tra.</p>
+                    </div>
+                  </div>
+                  <div class="stepitem">
+                    <div class="num" data-icon="lock"></div>
+                    <div>
+                      <strong>Liên hệ kênh hỗ trợ chính thức</strong>
+                      <p>
+                        Liên hệ nhà cung cấp ví/ngân hàng qua ứng dụng hoặc
+                        website chính thức, đặc biệt nếu có giao dịch lạ.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <p class="subcopy" id="benchmark-note">
-              Đang đọc báo cáo benchmark.
-            </p>
           </section>
+
+          <!-- 7. Cài đặt demo -->
+          <section class="page" id="page-settings">
+            <div class="eyebrow">DEMO PREFERENCES</div>
+            <h1>Cài đặt môi trường thử nghiệm</h1>
+            <p class="sub">
+              Điều chỉnh hành vi của bản demo. Các tùy chọn được lưu cục bộ
+              trên trình duyệt, không cần tài khoản.
+            </p>
+            <div class="grid cols2" style="margin-top: 26px">
+              <div class="card">
+                <h2>Tùy chọn giao diện</h2>
+                <div class="scanrow">
+                  <div>
+                    <strong>Tự mở báo cáo sau quét</strong><br /><span
+                      >Chuyển sang màn giải thích kết quả khi có kết quả mới</span
+                    >
+                  </div>
+                  <button class="toggle" id="autoReport" aria-label="Tự mở báo cáo sau quét" aria-pressed="false"></button>
+                </div>
+                <div class="notice info" style="margin-top: 14px">
+                  Vòng tiến trình chạy theo phản hồi thật của API nên không có
+                  tùy chọn thời gian quét. Ví mô phỏng chỉ mở khi kết quả là
+                  ALLOW.
+                </div>
+                <div class="actions">
+                  <button class="btn dark" id="saveSettings">Lưu tùy chọn</button>
+                </div>
+              </div>
+              <div class="card">
+                <h2>Về nguyên mẫu</h2>
+                <div class="reportcell"><span>Tên sản phẩm</span><b>ScamGuard Security Lab</b></div>
+                <div class="reportcell"><span>Chế độ</span><b>API cục bộ (FastAPI)</b></div>
+                <div class="reportcell"><span>Mô hình đang chạy</span><b id="info-model">Đang đọc từ API</b></div>
+                <div class="reportcell"><span>Runtime</span><b id="info-runtime">-</b></div>
+                <div class="reportcell"><span>Phân tích APK thực</span><b id="info-static">-</b></div>
+                <div class="reportcell"><span>Mô hình real_v2</span><b id="info-real">-</b></div>
+                <div class="reportcell"><span>On-device API monitoring</span><b>Không hỗ trợ trên web</b></div>
+                <div class="divider"></div>
+                <button class="btn danger small" id="resetData">
+                  Xóa dữ liệu demo cục bộ
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <footer class="footer">
+            ScamGuard AI · Security Lab · Prototype nghiên cứu phục vụ cuộc thi
+            fintech · Không liên kết hoặc tích hợp chính thức với MoMo<br />
+            Mô hình synthetic_v1 được đánh giá trên dữ liệu tổng hợp; quyết
+            định mở ví trong trang này là mô phỏng. Tệp APK được đọc tĩnh,
+            không được cài hay chạy.
+          </footer>
         </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="modal-back" id="modalback">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modalheader">
+          <h2 id="modalTitle" style="margin: 0">Thông tin</h2>
+          <button class="iconbtn" id="modalClose" aria-label="Đóng">×</button>
+        </div>
+        <div id="modalBody"></div>
+        <div class="actions" id="modalActions"></div>
       </div>
-<section id="static-layout" class="inspection-layout" hidden>
-<div class="panel inspection-input">
-<p class="eyebrow">STATIC INSPECTION</p><h2>APK được đọc,<br>không được chạy</h2>
-<p>Kiểm tra khai báo quyền, dịch vụ Trợ năng và tham chiếu API. Không có classifier malware ở chế độ này.</p>
-<label class="drop" id="static-drop" for="static-file" tabindex="0" role="button"><strong>Chọn hoặc kéo thả APK</strong><span>Tối đa 25 MiB · chỉ phân tích tĩnh</span></label>
-<input id="static-file" type="file" accept=".apk" hidden>
-<p id="static-upload-name" class="subcopy" aria-live="polite"></p>
-<div id="static-error" class="error" role="alert"></div>
-<p class="scope-note">Parser chạy trong tiến trình riêng; tệp không được cài hoặc thực thi. Trang demo không xác minh chữ ký nhà phát hành.</p>
-</div>
-<div class="right">
-<section class="panel launch-card stage-launch"><p class="eyebrow">BẰNG CHỨNG TĨNH</p><h2>Biết điều gì đã khai báo.<br>Giữ rõ điều chưa biết.</h2><p>Kết quả gồm metadata và 32 quan sát PRESENT, ABSENT hoặc UNKNOWN. Một dịch vụ Trợ năng hợp lệ không đồng nghĩa với malware.</p><p class="scope-note">Phase 11: chưa đủ corpus APK có nhãn để huấn luyện classifier static_v2. Không chuyển 32 trường sang mô hình 35 hoặc 470 chiều.</p></section>
-<section class="panel progress-card stage-scan"><span class="spinner"></span><h2>Đang đọc APK trong tiến trình riêng</h2><p>Cần thời gian đọc manifest, resource và DEX. Không phải phép suy luận ONNX dưới 50 ms.</p></section>
-<section class="panel static-summary stage-results"><div class="panel-head"><h2>Kết quả kiểm tra tĩnh</h2><span class="runtime">static_v2 · 32 trường</span></div><div id="static-status" class="banner warning"><strong>Chưa có kết quả</strong><p>Chọn tệp APK để bắt đầu.</p></div><div class="latency"><span class="chip" id="static-processing">Chưa đo xử lý</span><span class="chip" id="static-roundtrip">Chưa đo toàn yêu cầu</span></div><dl id="static-metadata" class="metadata"></dl><p id="static-coverage" class="scope-note"></p><button class="secondary remediation-link">Xem hướng xử lý</button></section>
-<section class="panel stage-results static-rules"><div class="panel-head"><h2>Cảnh báo theo quy tắc</h2><span class="runtime">Không phải SHAP</span></div><div id="static-rules"></div></section>
-<section class="panel stage-results feature-panel"><h2>Bằng chứng trích xuất</h2><p class="subcopy">PRESENT: quan sát có. ABSENT: đã xác nhận không có theo định nghĩa. UNKNOWN: chưa đủ dữ liệu, không thay bằng 0.</p><div class="feature-filters" aria-label="Lọc trạng thái"><button data-feature-filter="ALL" class="active">Tất cả</button><button data-feature-filter="PRESENT">Có</button><button data-feature-filter="ABSENT">Không có</button><button data-feature-filter="UNKNOWN">Chưa biết</button></div><div id="static-features"></div></section>
-</div></section>
-<section class="panel remediation-screen" id="remediation-screen" hidden><p class="eyebrow">HƯỚNG XỬ LÝ</p><h2>Xác minh trước khi tiếp tục</h2><p id="remediation-context"></p><ol><li><strong>Đối chiếu ứng dụng.</strong> Kiểm tra nguồn tải và nhà phát hành chính thức. Tên có AI không chứng minh ứng dụng hợp lệ hoặc độc hại.</li><li><strong>Xem quyền và Trợ năng.</strong> Xác minh mục đích sử dụng trước khi thay đổi công cụ hỗ trợ mà bạn đang cần.</li><li><strong>Giữ thao tác khi còn nghi ngờ.</strong> Nhờ người tin cậy hỗ trợ; không chia sẻ mã OTP hoặc thông tin tài khoản theo yêu cầu của ứng dụng lạ.</li></ol><p class="scope-note">Đây là hướng dẫn. Trang web không thay đổi quyền Android, gỡ ứng dụng hoặc khóa tài khoản thật.</p><button class="primary" id="back-results">Quay lại kết quả</button></section>
-      <footer class="foot">
-        Nguyên mẫu nghiên cứu trên dữ liệu tổng hợp. Quyết định mở ví trong
-        trang này là mô phỏng. Tệp APK được đọc tĩnh, không được cài hay chạy.
-        Điểm mô hình cần kiểm định thêm trên APK thực tế trước khi tích hợp
-        Android.
-      </footer>
-    </main>
+    </div>
     <script>
       const $ = (id) => document.getElementById(id);
       let busy = false,
@@ -1092,7 +899,11 @@
           render(result);
           window.dispatchEvent(new CustomEvent("simulation-result", {detail: {result, roundtrip: performance.now() - requestStarted}}));
         }
-        else $("scan-text").textContent = "Kiểm tra chưa hoàn tất";
+        else {
+          $("scan-text").textContent = "Kiểm tra chưa hoàn tất";
+          // release.js chờ sự kiện này để mở khóa điều hướng sau lỗi.
+          window.dispatchEvent(new CustomEvent("simulation-error"));
+        }
       }
       function render(result) {
         current = result;
@@ -1171,7 +982,7 @@
           const bar = document.createElement("div");
           bar.className = "bar-fill";
           bar.style.width = (Math.abs(item.shap_value) / maximum) * 100 + "%";
-          bar.style.background = item.shap_value < 0 ? "#087957" : "#a50064";
+          bar.style.background = item.shap_value < 0 ? "#0d9b86" : "#ec5c66";
           track.append(bar);
           box.append(head, reason, track);
           $("reasons").append(box);
@@ -1188,7 +999,7 @@
                 {
                   data: shown.map((item) => item.shap_value),
                   backgroundColor: shown.map((item) =>
-                    item.shap_value >= 0 ? "#a50064" : "#087957",
+                    item.shap_value >= 0 ? "#ec5c66" : "#0d9b86",
                   ),
                   borderRadius: 4,
                 },
@@ -1201,7 +1012,7 @@
               animation: false,
               plugins: { legend: { display: false } },
               scales: {
-                x: { grid: { color: "#f1e9ee" } },
+                x: { grid: { color: "#e8eeee" } },
                 y: { grid: { display: false }, ticks: { font: { size: 10 } } },
               },
             },
@@ -1340,5 +1151,6 @@
       init();
     </script>
     <script src="/assets/release.js" defer></script>
+    <script src="/assets/scamguard.js" defer></script>
   </body>
 </html>

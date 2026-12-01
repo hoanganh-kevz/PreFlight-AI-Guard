@@ -49,6 +49,8 @@ def verify(base_url: str) -> dict[str, Any]:
             page.screenshot(
                 path=str(OUT / f"launch-{width}.png"), full_page=True
             )
+            # Giao diện ScamGuard mở ở trang Tổng quan; vào trang Quét.
+            page.locator("#cta-scan").click()
             for scenario in (
                 "benign_ai_photo",
                 "fake_ai_trojan_accessibility",

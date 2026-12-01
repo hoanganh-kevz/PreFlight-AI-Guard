@@ -1,12 +1,16 @@
-# Dàn ý pitching 8 trang
+# Dàn ý pitching 10 trang
 
-1. **Vấn đề:** người dùng có thể mở ví khi ứng dụng giả mạo đang xin quyền mạnh; người lớn tuổi khó đánh giá các quyền kỹ thuật.
-2. **Ý tưởng:** điểm kiểm tra Pre-Flight trước khi mở ví, với cảnh báo bằng tiếng Việt và hướng dẫn tiếp theo.
-3. **Trải nghiệm:** minh họa màn hình ví, chọn ứng dụng cần xem, nhận lý do, chuyển sang hướng xử lý.
-4. **Demo AI:** synthetic_v1 + SHAP; ba tình huống AI hợp lệ, giả mạo có Trợ năng và lớp phủ ẩn. Điểm/khóa chỉ trong mô phỏng.
-5. **Kiểm tra APK:** static_v2 hiển thị nguồn quyền, dịch vụ và tham chiếu API với PRESENT/ABSENT/UNKNOWN; không tạo xác suất malware.
-6. **Bằng chứng kỹ thuật:** schema tách biệt; API, ONNX, SHAP, parser tĩnh cách ly, timeout, thông báo thiếu dữ liệu fail-closed.
-7. **Trung thực với dữ liệu:** synthetic_v1 chỉ đo trên dữ liệu tổng hợp; real_v2 CIC là hành vi động, không tương thích APK tĩnh; thiếu APK thực có nhãn nên chưa huấn luyện classifier static_v2.
-8. **Lộ trình và lời mời:** hợp tác với ngân hàng/nhà phát hành ví để kiểm định APK, tích hợp gate nội bộ và thử nghiệm có giám sát; không cấp quyền chặn giao dịch thật ở prototype.
+Slide `release/pitch_deck.pdf` được tạo bằng `scripts/create_contest_pdfs.py --capture` (chụp giao diện từ bản trực tuyến https://zuongziy-scamguard.hf.space rồi dựng PDF). Theo đề, slide dùng cho vòng chung kết và không được sửa sau khi nộp.
 
-Khi trình bày, không mô tả prototype là sản phẩm đã sẵn sàng tích hợp vào MoMo hoặc đã xác nhận malware ngoài đời.
+1. **Bìa:** ScamGuard AI - Kiểm tra AI trước khi mở ví; chủ đề Chống lừa đảo, An ninh mạng; link dùng thử.
+2. **Vấn đề:** trojan ngân hàng đội lốt ứng dụng AI, xin quyền Trợ năng để chiếm phiên thanh toán; người lớn tuổi khó nhận ra.
+3. **Giải pháp:** bước Pre-Flight ngay trước khi ví mở; ALLOW / VERIFY / BLOCK; Human Centered · AI Powered; người dùng mục tiêu.
+4. **Trải nghiệm:** ảnh màn hình quét AI Voice Pro (BLOCK, ví khóa) và so sánh với mẫu hợp lệ (ALLOW).
+5. **AI nằm ở đâu:** luồng 5 bước; RandomForest ONNX chấm điểm, SHAP giải thích; AI là lõi quyết định.
+6. **Giải thích được:** biểu đồ SHAP; tách SHAP, bằng chứng tĩnh và cảnh báo RULE_BASED.
+7. **Kiểm tra APK thật:** đọc tĩnh 32 trường, không chạy APK; chưa có classifier vì thiếu dữ liệu có nhãn.
+8. **Bằng chứng kỹ thuật:** suy luận khoảng 0,2 ms; F1 0,984 trên dữ liệu tổng hợp; recall 98,25% của mô hình nghiên cứu real_v2; kiểm thử tự động; chạy trực tuyến.
+9. **Bám sát đề bài:** bảng đối chiếu chủ đề, người dùng, AI cốt lõi, dùng được trực tuyến, Human Centered.
+10. **Lộ trình và lời kết:** dữ liệu thật, kiểm định, thí điểm; giới hạn hiện tại; link dùng thử và mã nguồn.
+
+Khi trình bày, không mô tả sản phẩm là đã tích hợp vào MoMo hoặc đã xác nhận phát hiện malware ngoài đời; nói rõ mô hình đang chạy học trên dữ liệu tổng hợp.

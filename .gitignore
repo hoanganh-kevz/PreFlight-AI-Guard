@@ -48,3 +48,7 @@ credentials*.json
 
 # Thư mục tạm cục bộ khi chạy kiểm thử
 /.test-tmp/
+
+# Gói ZIP phát hành tạo bằng scripts/build_contest_zip.py; chia sẻ qua GitHub Releases, không commit.
+/release/preflight_ai_guard_source.zip
+/release/source_zip_manifest.json

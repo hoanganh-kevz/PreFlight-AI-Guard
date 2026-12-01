@@ -1,0 +1,10 @@
+# Giữ xuống dòng LF như quy ước dự án; tệp nhị phân không bị đổi.
+* text=auto eol=lf
+*.png binary
+*.apk binary
+*.zip binary
+*.pdf binary
+*.mp4 binary
+*.onnx binary
+*.joblib binary
+*.npy binary

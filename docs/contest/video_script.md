@@ -1,18 +1,28 @@
-# Kịch bản video demo (khoảng 90-120 giây)
+# Kịch bản video demo (2 phút 23 giây)
 
-**0:00-0:08 - Mở đầu.** “Pre-Flight AI Guard minh họa bước kiểm tra bảo mật trước khi mở ví. Đây là prototype cục bộ.” Hiển thị trang mở ví và hai chế độ.
+Video `release/preflight_demo.mp4` được quay tự động bằng `scripts/record_demo_video.py` trên bản đang chạy trực tuyến https://zuongziy-scamguard.hf.space (1280×720, H.264, phụ đề tiếng Việt, không có âm thanh). Có thể thu thêm giọng thuyết minh theo các phụ đề dưới đây.
 
-**0:08-0:23 - Kịch bản lành tính.** Chọn ứng dụng AI chỉnh ảnh. Chỉ vào điểm tổng hợp, nhãn `synthetic_v1`, SHAP và latency ONNX. Mở ví mô phỏng để cho thấy luồng ALLOW chỉ nằm trong trình duyệt.
+**0:00-0:15 - Giới thiệu.** "ScamGuard AI · MoMo TechDay 2026 · Chống lừa đảo." Nêu vấn đề: ứng dụng giả mạo "công cụ AI" xin quyền Trợ năng để chiếm phiên thanh toán. Trang Tổng quan hiển thị số liệu lấy từ API (mô hình RandomForest, 3 kịch bản, 32 trường APK).
 
-**0:23-0:43 - Kịch bản đáng ngờ.** Chọn AI Voice Pro giả mạo rồi AI Banking giả mạo. Hiển thị cảnh báo, lý do SHAP và nút khóa mô phỏng. Nhấn hướng xử lý. Nói rõ đây là kịch bản tổng hợp, không phải kết luận từ APK thực.
+**0:15-0:45 - Kịch bản rủi ro.** Vào Quét bảo mật, điện thoại ví mô phỏng đang chờ kiểm tra. Bấm AI Voice Pro: mô hình chấm điểm trên máy chủ, BLOCK, ví bị khóa. Xem điểm rủi ro, ngưỡng ALLOW / VERIFY / BLOCK và giải thích SHAP (Trợ năng, thao tác toàn cục, định danh thiết bị làm tăng rủi ro).
 
-**0:43-1:15 - APK tĩnh.** Chuyển chế độ, tải fixture Trợ năng vô hại. Chỉ ra bằng chứng khai báo và nhãn RULE_BASED. Tải fixture thiếu cấu hình; chỉ ra UNKNOWN và INDETERMINATE. Nhấn mạnh APK không được cài/chạy và static_v2 chưa có classifier.
+**0:45-0:57 - Hướng xử lý.** Mở hướng xử lý và checklist 4 bước.
 
-**1:15-1:35 - Kiểm chứng.** Hiển thị `/api/health`, rồi trang README nói về ranh giới: synthetic model đang hoạt động, real_v2 giữ nghiên cứu, static_v2 chỉ trích xuất bằng chứng. Kết thúc bằng mục tiêu kiểm định cùng ngân hàng khi có dữ liệu phù hợp.
+**0:57-1:15 - Kịch bản an toàn.** AI chỉnh ảnh hợp lệ: ALLOW, mở ví mô phỏng. Trojan ngân hàng (Trợ năng + lớp phủ, không dùng SMS): BLOCK.
 
-## Ghi hình
+**1:15-1:40 - Kiểm tra APK tĩnh.** Tải APK mẫu vô hại có khai báo Trợ năng: 32 trường bằng chứng, PRESENT, cảnh báo theo quy tắc, lọc trạng thái. Tải APK thiếu cấu hình: UNKNOWN / INDETERMINATE, không báo SAFE.
 
-- Mở giao diện ở `http://127.0.0.1:8000` trên Chrome/Edge 1280×720 hoặc 1920×1080.
-- Dùng fixtures vô hại trong `data/fixtures/static_v2`; không dùng dữ liệu cá nhân.
-- Thu âm lời thoại trực tiếp hoặc đọc kịch bản ở trên. Không để hiện email, token, đường dẫn cá nhân hay tab IDE.
-- Giữ tổng video dưới 3 phút; MP4 phát hành được dựng không có audio track, có thể thu âm thuyết minh riêng trước khi nộp.
+**1:40-1:50 - Báo cáo.** 6 đặc trưng SHAP lớn nhất, hồ sơ phân tích, xuất JSON, lịch sử quét.
+
+**1:50-2:13 - Giới thiệu dự án.** Bảng đối chiếu đề bài (Chống lừa đảo, An ninh mạng, AI là thành phần cốt lõi) và sơ đồ AI nằm ở đâu (RandomForest ONNX chấm điểm, SHAP giải thích).
+
+**2:13-2:23 - Kết.** Link dùng thử và mã nguồn; nhắc mô hình huấn luyện trên dữ liệu tổng hợp, ví chỉ mở trong mô phỏng.
+
+## Quay lại video
+
+```powershell
+.\.venv\Scripts\python.exe -m playwright install ffmpeg
+.\.venv\Scripts\python.exe scripts\record_demo_video.py
+```
+
+Script ghi `release/video_source/preflight_demo.webm` (không commit), sau đó chuyển sang MP4 bằng ffmpeg với lệnh ghi trong đầu script. Giữ tổng thời lượng dưới 3 phút; dùng fixture vô hại trong `data/fixtures/static_v2`, không dùng dữ liệu cá nhân.

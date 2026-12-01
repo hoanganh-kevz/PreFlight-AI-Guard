@@ -1,26 +1,27 @@
-/* Tách luồng giao diện; dữ liệu APK luôn được ghi bằng textContent. */
+/* Tách luồng giao diện; dữ liệu APK luôn được ghi bằng textContent.
+   Điều hướng trang nằm ở scamguard.js; tệp này giữ trạng thái chế độ
+   (mô phỏng / APK tĩnh), bước hiển thị và toàn bộ luồng kiểm tra tĩnh. */
 (() => {
   const el = (id) => document.getElementById(id);
   let mode = "simulation", stage = "launch", pending = false, staticResult = null;
   let simulationResult = null, featureFilter = "ALL";
   const names = ["Hiển thị đè: quyền khai báo", "Nhận SMS", "Đọc SMS", "Gửi SMS", "Yêu cầu cài gói", "Đọc danh bạ", "Thu âm", "Máy ảnh", "Xem tác vụ", "Thay đổi cài đặt", "Internet", "Đọc bộ nhớ ngoài", "Trạng thái điện thoại", "Nhận sự kiện khởi động", "Giữ thiết bị thức", "Service Trợ năng", "Service đọc thông báo", "Cấu hình đọc cửa sổ", "Số service explicit exported", "Cleartext explicit", "Tham chiếu đọc cửa sổ", "Tham chiếu thao tác toàn cục", "Tham chiếu SmsManager", "Tham chiếu DexClassLoader", "Tham chiếu HttpURLConnection", "Tham chiếu định danh thiết bị", "Tham chiếu đổi component", "Tham chiếu liệt kê ứng dụng", "Tham chiếu Runtime.exec", "Tham chiếu WebView.loadUrl", "Android tối thiểu (SDK)", "Android mục tiêu (SDK)"];
+  const emit = (name, detail) => window.dispatchEvent(new CustomEvent(name, {detail}));
   function setPending(value) {
     pending = value;
-    document.querySelectorAll(".mode-tabs button,.journey button").forEach(b => b.disabled = value);
+    // Khóa điều hướng khi đang chờ API để kết quả không rơi vào trang khác.
+    document.querySelectorAll(".mode-tabs button,.nav,[data-go],[data-report]").forEach(b => b.disabled = value);
     el("static-file").disabled = value;
   }
-  function setStage(value, scroll = false) {
+  function setStage(value) {
     stage = value; document.body.dataset.stage = value;
-    document.querySelectorAll("[data-stage]").forEach(b => {
-      if (b.tagName === "BUTTON") { if(b.dataset.stage === value) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); }
-    });
-    el("remediation-screen").hidden = value !== "remediation";
-    el("remediation-context").textContent = mode === "simulation" ? "Làm theo các bước xác minh dưới đây. ALLOW / VERIFY / BLOCK chỉ tác động nút mở ví trong trình mô phỏng; điểm AI được kiểm định trên dữ liệu tổng hợp." : "Kết quả kiểm tra APK là bằng chứng tĩnh, chưa phải phân loại malware. Nếu dữ liệu chưa đủ, giữ trạng thái không xác định và nhờ hỗ trợ.";
-    if (scroll) { const target = value === "remediation" ? el("remediation-screen") : document.querySelector(".journey"); target.scrollIntoView({behavior: "smooth", block: "start"}); }
+    el("remediation-context").textContent = mode === "simulation" ? "Làm theo các bước xác minh dưới đây. ALLOW / VERIFY / BLOCK chỉ tác động nút mở ví trong trình mô phỏng; điểm AI được kiểm định trên dữ liệu tổng hợp." : "Kết quả kiểm tra APK là bằng chứng tĩnh, chưa phải phân loại malware. Nếu dữ liệu chưa đủ, giữ trạng thái không xác định và nhờ hỗ trợ.";
+    emit("stage-change", {stage: value, mode});
   }
-  document.querySelectorAll("button[data-stage]").forEach(b => b.addEventListener("click", () => { if(!pending) setStage(b.dataset.stage, true); }));
   function setMode(value) {
-    if(pending) return; mode = value;
+    if(value === mode) return true;
+    if(pending) return false;
+    mode = value;
     document.body.dataset.mode = value;
     el("simulation-layout").hidden = value !== "simulation";
     el("static-layout").hidden = value !== "static";
@@ -28,21 +29,23 @@
     el("mode-disclosure").textContent = value === "simulation" ? "synthetic_v1 · Điểm AI và SHAP được đánh giá trên dữ liệu tổng hợp. Chỉ chặn trong ví mô phỏng." : "static_v2 · Bằng chứng trích xuất và quy tắc minh bạch. Không có xác suất malware, không cấp kết luận SAFE hoặc mở ví thật.";
     el("wallet-button").disabled = true; el("balance").textContent = "••••••••";
     if(typeof clearResult === "function") clearResult();
+    simulationResult = null; el("simulation-roundtrip").textContent = "";
     setStage("launch");
+    return true;
   }
-  el("mode-simulation").addEventListener("click", () => setMode("simulation"));
-  el("mode-static").addEventListener("click", () => setMode("static"));
-  window.addEventListener("simulation-start", () => { setPending(true); setStage("scan"); });
-  window.addEventListener("simulation-error", () => { setPending(false); setStage("results"); });
+  function resetSimulation() {
+    if(pending) return false;
+    if(typeof clearResult === "function") clearResult();
+    simulationResult = null; el("simulation-roundtrip").textContent = "";
+    if(mode === "simulation") setStage("launch");
+    return true;
+  }
+  window.addEventListener("simulation-start", () => { setPending(true); el("simulation-roundtrip").textContent = ""; setStage("scan"); });
+  window.addEventListener("simulation-error", () => { setPending(false); simulationResult = null; setStage("results"); });
   window.addEventListener("simulation-result", e => {
     setPending(false); simulationResult = e.detail.result; setStage("results");
-    let node = el("simulation-roundtrip");
-    if(!node) { node = document.createElement("p"); node.id="simulation-roundtrip"; node.className="e2e-measure"; el("scan-detail").after(node); }
-    node.textContent = "Toàn yêu cầu (trình duyệt): " + e.detail.roundtrip.toFixed(1) + " ms · gồm mạng và API, tách khỏi ONNX.";
-    if(!el("simulation-remediation")) { const b=document.createElement("button"); b.id="simulation-remediation"; b.className="secondary remediation-link"; b.textContent="Xem hướng xử lý"; b.addEventListener("click",()=>setStage("remediation",true)); el("action-banner").after(b); }
+    el("simulation-roundtrip").textContent = "Toàn yêu cầu (trình duyệt): " + e.detail.roundtrip.toFixed(1) + " ms · gồm mạng và API, tách khỏi ONNX.";
   });
-  document.querySelectorAll(".remediation-link").forEach(b=>b.addEventListener("click",()=>setStage("remediation",true)));
-  el("back-results").addEventListener("click",()=>setStage((mode==="static" ? staticResult : simulationResult) ? "results" : "launch",true));
   function text(tag, content, className) { const n=document.createElement(tag); n.textContent=content; if(className)n.className=className; return n; }
   function renderFeatures() {
     el("static-features").replaceChildren();
@@ -69,6 +72,7 @@
     el("static-metadata").replaceChildren(); el("static-features").replaceChildren(); el("static-rules").replaceChildren();
     el("static-processing").textContent="Chưa có số đo xử lý"; el("static-roundtrip").textContent="Chưa có kết quả"; el("static-coverage").textContent="";
     setStage("results");
+    emit("static-error", {message});
   }
   function renderInspection(data, elapsed) {
     staticResult=data;
@@ -95,8 +99,8 @@
     if(!file.size){ staticError("Tệp APK trống."); return; }
     if(file.size>25*1024*1024){ staticError("Tệp vượt giới hạn 25 MiB."); return; }
     staticResult=null; el("static-error").style.display="none"; el("static-upload-name").textContent=file.name;
-    setPending(true); setStage("scan"); const started=performance.now(), form=new FormData(); form.append("file",file);
-    try { const response=await fetch("/api/static/inspect",{method:"POST",body:form}); const data=await response.json(); if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Dịch vụ kiểm tra chưa sẵn sàng."); renderInspection(data,performance.now()-started); }
+    setPending(true); setStage("scan"); emit("static-start", {fileName: file.name}); const started=performance.now(), form=new FormData(); form.append("file",file);
+    try { const response=await fetch("/api/static/inspect",{method:"POST",body:form}); const data=await response.json(); if(!response.ok)throw new Error(typeof data.detail==="string"?data.detail:"Dịch vụ kiểm tra chưa sẵn sàng."); const elapsed=performance.now()-started; renderInspection(data,elapsed); emit("static-result", {data, elapsed, fileName: file.name}); }
     catch(error){staticError(error.message);} finally{setPending(false);el("static-file").value="";}
   }
   el("static-file").addEventListener("change",e=>inspect(e.target.files[0]));
@@ -104,5 +108,15 @@
   ["dragover","dragenter"].forEach(t=>el("static-drop").addEventListener(t,e=>{e.preventDefault();el("static-drop").classList.add("drag");}));
   el("static-drop").addEventListener("dragleave",()=>el("static-drop").classList.remove("drag"));
   el("static-drop").addEventListener("drop",e=>{e.preventDefault();el("static-drop").classList.remove("drag");inspect(e.dataTransfer.files[0]);});
+  // Giao diện trang (scamguard.js) đọc trạng thái qua đối tượng chỉ-đọc này.
+  window.SGRelease = Object.freeze({
+    getMode: () => mode,
+    getStage: () => stage,
+    isPending: () => pending,
+    hasResult: () => Boolean(mode === "static" ? staticResult : simulationResult),
+    setMode,
+    setStage,
+    resetSimulation,
+  });
   setStage(stage);
 })();

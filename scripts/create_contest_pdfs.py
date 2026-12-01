@@ -8,6 +8,7 @@ from __future__ import annotations
 import base64
 import os
 import re
+import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -27,67 +28,173 @@ def image_data(filename: str) -> str:
     return "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
 
 
-PRODUCT_HTML = """<!doctype html><html lang="vi"><meta charset="utf-8"><title>Hướng dẫn Pre-Flight AI Guard</title>
+LIVE_URL = "https://zuongziy-scamguard.hf.space"
+REPO_URL = "https://github.com/MissioDuong/Momo-project"
+LOGO = ROOT / "frontend/assets/brand/scamguard-logo.png"
+LOGO_LIGHT = ROOT / "frontend/assets/brand/scamguard-logo-light.png"
+
+
+def logo_data(light: bool = False) -> str:
+    raw = (LOGO_LIGHT if light else LOGO).read_bytes()
+    return "data:image/png;base64," + base64.b64encode(raw).decode("ascii")
+
+
+def product_html() -> str:
+    live = LIVE_URL.replace("https://", "")
+    return f"""<!doctype html><html lang="vi"><meta charset="utf-8"><title>Hướng dẫn sử dụng ScamGuard AI</title>
 <style>
-@page{size:A4 portrait;margin:0}*{box-sizing:border-box}body{margin:0;background:#fff7fb;color:#261923;font:14px/1.45 'Segoe UI',Arial,sans-serif}
-.page{width:8.267in;height:11.69in;padding:.52in .58in;overflow:hidden;position:relative;background:linear-gradient(145deg,#fff7fb,#fff)}
-.top{display:flex;align-items:center;gap:12px;color:#a50064;font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
-.logo{width:40px;height:40px;border-radius:13px;background:#a50064;color:white;display:grid;place-items:center;font-size:21px}
-h1{font-size:30px;line-height:1.12;margin:20px 0 7px;color:#681044;letter-spacing:-.7px}
-.sub{font-size:15px;color:#645766;margin:0 0 20px}
-.hero{padding:17px 20px;border-radius:18px;background:#681044;color:white;margin-bottom:18px}
-.hero strong{font-size:18px}.hero p{margin:6px 0 0;color:#f9deed}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.card{border:1px solid #ead6e3;border-radius:15px;background:white;padding:15px 16px;break-inside:avoid}
-.card h2{font-size:16px;color:#681044;margin:0 0 7px}.card p{margin:0;color:#554b56}
-.wide{grid-column:1/-1}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:9px}
-.step{border-radius:12px;background:#fff7fb;padding:11px;color:#453a45}.num{color:#a50064;font-weight:800;font-size:19px;display:block;margin-bottom:3px}
-.pill{display:inline-block;background:#f8e7f0;color:#8c0058;border-radius:20px;padding:4px 9px;font-size:12px;font-weight:700;margin:3px 4px 2px 0}
-.warning{border-color:#edc470;background:#fff8e7}.warning h2{color:#a85f00}.fine{font-size:11px;color:#706672;margin-top:12px;border-top:1px solid #eadfe7;padding-top:9px}
-.foot{position:absolute;bottom:.28in;left:.58in;right:.58in;display:flex;justify-content:space-between;color:#847985;font-size:10px}
+@page{{size:A4 portrait;margin:0}}*{{box-sizing:border-box}}body{{margin:0;color:#16313c;font:12.5px/1.45 'Segoe UI',Arial,sans-serif}}
+a{{color:inherit}}.page{{width:8.267in;height:11.69in;padding:.42in .5in .55in;position:relative;overflow:hidden;background:#f5f8f7}}
+.head{{display:flex;align-items:center;justify-content:space-between;gap:16px}}.head img{{height:58px}}
+.kicker{{text-align:right;font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#0d9b86;text-transform:uppercase;line-height:1.5}}
+.kicker span{{display:block;color:#56717a;letter-spacing:0;text-transform:none;font-weight:600;font-size:11px}}
+.live{{margin:16px 0 12px;border-radius:16px;padding:16px 20px;background:linear-gradient(112deg,#062a37,#0c4050 65%,#0b6a6b);color:#fff}}
+.live small{{font-size:10.5px;font-weight:800;letter-spacing:.12em;color:#80f3da;text-transform:uppercase}}
+.live a{{display:block;font-size:24px;font-weight:800;color:#fff;text-decoration:none;margin:4px 0 6px;letter-spacing:-.3px}}
+.live p{{margin:0;color:#c9dfe1;font-size:11.5px}}
+h1{{font-size:20px;margin:0 0 5px;letter-spacing:-.4px}}.lead{{margin:0 0 12px;color:#3f5d65}}
+.grid{{display:grid;grid-template-columns:1fr 1fr;gap:10px}}.card{{background:#fff;border:1px solid #e4ebe9;border-radius:13px;padding:11px 13px}}
+.card h2{{font-size:13px;margin:0 0 5px;color:#0c4050}}.card p{{margin:0;color:#3f5d65}}.wide{{grid-column:1/-1}}
+ol{{margin:4px 0 0;padding-left:18px}}li{{margin:3px 0;color:#2b4952}}li b{{color:#16313c}}
+.tag{{display:inline-block;border-radius:20px;padding:2px 8px;font-size:10.5px;font-weight:800;margin-right:4px}}
+.ok{{background:#e8faf4;color:#0a7563}}.bad{{background:#ffeeef;color:#b3303d}}.warn{{background:#fff2e7;color:#9a6618}}
+.ai{{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}}.ai div{{border-radius:9px;padding:7px 8px;font-size:11px;background:#f1f6f5;color:#2b4952}}
+.ai div.core{{background:#0c4050;color:#fff}}.ai b{{display:block;font-size:11.5px}}
+.limit{{background:#fff8ec;border-color:#f2dcb6}}.limit h2{{color:#8a5f22}}
+.foot{{position:absolute;left:.5in;right:.5in;bottom:.25in;display:flex;justify-content:space-between;font-size:9.5px;color:#6b8389;border-top:1px solid #dbe6e4;padding-top:6px}}
 </style><main class="page">
-<div class="top"><span class="logo">✚</span><span>Pre-Flight AI Guard<br><small style="letter-spacing:0;text-transform:none;color:#746b75;font-weight:500">Kiểm tra trước khi mở ví</small></span></div>
-<h1>Mở ví an tâm hơn,<br>hiểu rõ bằng chứng trước</h1>
-<p class="sub">Prototype fintech security giúp người dùng nhận biết tín hiệu đáng chú ý từ ứng dụng Android trước khi tiếp tục.</p>
-<section class="hero"><strong>Hai chế độ. Một ranh giới rõ ràng.</strong><p>AI mô phỏng tạo điểm và SHAP trên dữ liệu tổng hợp. APK tĩnh chỉ hiện bằng chứng, không giả vờ có classifier.</p></section>
+<div class="head"><img src="{logo_data()}" alt="ScamGuard AI"><div class="kicker">Hướng dẫn sử dụng<span>MoMo TechDay 2026 · Chống lừa đảo · An ninh mạng</span></div></div>
+<section class="live"><small>Dùng thử trực tuyến · không cần tài khoản</small><a href="{LIVE_URL}">{live}</a>
+<p>Mở bằng Chrome, Edge hoặc Safari trên máy tính hoặc điện thoại. Nếu trang chưa hiện ngay, chờ khoảng 30 giây để máy chủ khởi động rồi tải lại.</p></section>
+<h1>Kiểm tra AI trước khi mở ví điện tử</h1>
+<p class="lead">ScamGuard AI phát hiện ứng dụng giả mạo "công cụ AI" xin quyền Trợ năng, lớp phủ hoặc SMS để chiếm phiên thanh toán. Mô hình AI chấm điểm rủi ro, giải thích lý do bằng tiếng Việt và quyết định có cho mở ví hay không. Người dùng: chủ ví cá nhân, đặc biệt người lớn tuổi; đội vận hành và bảo mật ví.</p>
 <div class="grid">
-<section class="card"><h2>01 · Mô phỏng AI</h2><p>Dùng synthetic_v1 (35 đặc trưng) cho ba kịch bản dựng sẵn. Xem mức rủi ro, giải thích SHAP và hành động ALLOW / VERIFY / BLOCK.</p><span class="pill">SHAP</span><span class="pill">ONNX</span><span class="pill">Chỉ trong simulator</span></section>
-<section class="card"><h2>02 · Kiểm tra APK tĩnh</h2><p>Androguard đọc metadata, quyền, dịch vụ Trợ năng và tham chiếu API. Mỗi trường là PRESENT, ABSENT hoặc UNKNOWN.</p><span class="pill">static_v2 · 32 trường</span><span class="pill">Không có xác suất malware</span></section>
-<section class="card wide"><h2>Chạy thử trong 3 bước</h2><div class="steps"><div class="step"><span class="num">1</span>Chọn chế độ và kịch bản hoặc APK được phép chia sẻ.</div><div class="step"><span class="num">2</span>Đọc điểm mô phỏng hoặc kiểm tra từng bằng chứng, nguồn và trạng thái.</div><div class="step"><span class="num">3</span>Mở hướng xử lý. Khi thiếu dữ liệu, giữ INDETERMINATE.</div></div></section>
-<section class="card warning wide"><h2>Giới hạn cần nhớ</h2><p>Benchmark synthetic_v1 chỉ dùng dữ liệu tổng hợp. real_v2 dùng trace động và không tương thích APK tĩnh. Chưa có tập APK thật có nhãn Banking/SMS đủ tin cậy để huấn luyện static_v2. Prototype không kết nối MoMo/ngân hàng, không gửi OTP, không cài/chạy APK và không chặn giao dịch thật.</p></section>
-<section class="card wide"><h2>Khởi động cục bộ</h2><p>Windows: chạy <b>powershell -ExecutionPolicy Bypass -File .\\run_demo.ps1</b>, rồi mở <b>http://127.0.0.1:8000</b>. Swagger API: <b>/docs</b>. Dừng máy chủ bằng Ctrl+C.</p><p style="margin-top:6px">Mobile cùng Wi-Fi: bind `0.0.0.0`, mở IPv4 LAN của máy trên điện thoại; chỉ dùng mạng riêng.</p></section>
-<p class="fine wide">Chỉ dùng APK fixture vô hại hoặc ứng dụng có quyền kiểm tra. Kết quả tĩnh là tín hiệu tham khảo; quyền khai báo không đồng nghĩa quyền đã bật hay API đã thực thi. Khi có nghi ngờ, dừng thao tác tài chính và xác minh nhà phát hành qua kênh chính thức.</p>
-</div><div class="foot"><span>Nguyên mẫu nghiên cứu · Bản demo nội bộ</span><span>Pre-Flight AI Guard</span></div></main></html>"""
+<section class="card wide"><h2>Dùng thử trong 4 bước</h2><ol>
+<li><b>Quét bảo mật</b> (menu trái) → bấm thẻ <b>AI Voice Pro</b>: điểm cao, <span class="tag bad">BLOCK</span> ví trên điện thoại mô phỏng bị khóa; đọc biểu đồ SHAP và 3 lý do chính.</li>
+<li>Bấm thẻ <b>AI chỉnh ảnh</b>: <span class="tag ok">ALLOW</span> → nút <b>Mở ví mô phỏng</b> được bật. Bấm <b>Xem hướng xử lý</b> để xem checklist 4 bước.</li>
+<li><b>Phân tích ứng dụng</b> → chọn tệp <code>.apk</code> (tối đa 25 MiB): đọc tĩnh 32 trường PRESENT / ABSENT / UNKNOWN, không cài hay chạy APK. APK mẫu vô hại: thư mục <code>data/fixtures/static_v2</code> trên GitHub.</li>
+<li><b>Báo cáo &amp; giải thích</b>: xem lại kết quả, <b>Xuất báo cáo JSON</b>, lịch sử quét. <b>Giới thiệu dự án</b>: AI nằm ở đâu và cách đáp ứng đề bài.</li></ol></section>
+<section class="card wide"><h2>AI nằm ở đâu</h2><div class="ai">
+<div><b>1. Tín hiệu</b>35 đặc trưng: quyền, API, metadata</div>
+<div class="core"><b>2. Mô hình AI</b>RandomForest chạy ONNX, khoảng 0,2 ms</div>
+<div class="core"><b>3. Giải thích AI</b>SHAP cho từng lý do tăng/giảm rủi ro</div>
+<div><b>4. Chính sách</b>Dưới 35: ALLOW · 35-85: VERIFY · từ 85: BLOCK</div></div></section>
+<section class="card"><h2>Liên kết</h2><p>Sản phẩm: <a href="{LIVE_URL}">{live}</a><br>Tài liệu API: <a href="{LIVE_URL}/docs">{live}/docs</a><br>Mã nguồn: <a href="{REPO_URL}">github.com/MissioDuong/Momo-project</a></p></section>
+<section class="card"><h2>Ba nhóm chức năng</h2><p><span class="tag ok">AI</span>Mô phỏng ví, điểm rủi ro, SHAP<br><span class="tag warn">Tĩnh</span>Bằng chứng APK, không phân loại malware<br><span class="tag ok">Hỗ trợ</span>Báo cáo, hướng dẫn, checklist</p></section>
+<section class="card limit wide"><h2>Giới hạn cần biết</h2><p>Mô hình synthetic_v1 được huấn luyện và đánh giá trên dữ liệu tổng hợp; điểm không phải tỷ lệ phát hiện ngoài đời. Kiểm tra APK tĩnh chưa có classifier vì chưa có APK Banking/SMS thật được gán nhãn. Sản phẩm không kết nối MoMo/ngân hàng, không đọc ứng dụng trên điện thoại thật và không chặn giao dịch thật; quyết định mở ví chỉ có hiệu lực trong ví mô phỏng.</p></section>
+</div><div class="foot"><span>ScamGuard AI · Pre-Flight Security</span><span>Chỉ tải APK vô hại hoặc được phép kiểm tra</span></div></main></html>"""
+
+
+DECK_SHOTS = {
+    "deck-overview.png": "Trang Tổng quan",
+    "deck-scan-block.png": "Quét AI Voice Pro: BLOCK",
+    "deck-shap.png": "Giải thích SHAP",
+    "deck-static.png": "Kiểm tra APK tĩnh",
+    "deck-pipeline.png": "AI nằm ở đâu",
+}
+
+
+def capture_screenshots(base_url: str) -> None:
+    """Chụp giao diện thật (bản trực tuyến hoặc local) cho slide."""
+    SCREENSHOTS.mkdir(parents=True, exist_ok=True)
+    fixture = ROOT / "data/fixtures/static_v2/controlled_accessibility.apk"
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(
+            headless=True,
+            executable_path=str(CHROME) if CHROME.exists() else None,
+        )
+        page = browser.new_page(
+            viewport={"width": 1440, "height": 900}, device_scale_factor=1
+        )
+        page.set_default_timeout(90_000)
+        page.goto(base_url, wait_until="networkidle")
+        page.wait_for_function(
+            "document.querySelector('#health-text').textContent.includes('sẵn sàng')"
+        )
+        page.wait_for_timeout(800)
+        page.screenshot(path=str(SCREENSHOTS / "deck-overview.png"))
+        page.locator("#cta-scan").click()
+        page.locator('[data-scenario="fake_ai_trojan_accessibility"]').click()
+        page.wait_for_function(
+            "document.querySelector('#action-title').textContent.includes('BLOCK')"
+        )
+        page.evaluate("window.scrollTo(0, 170)")
+        page.wait_for_timeout(600)
+        page.screenshot(path=str(SCREENSHOTS / "deck-scan-block.png"))
+        page.locator("#explain-screen").screenshot(
+            path=str(SCREENSHOTS / "deck-shap.png")
+        )
+        page.locator("#mode-static").click()
+        page.locator("#static-file").set_input_files(str(fixture))
+        page.wait_for_function(
+            "document.querySelector('#static-status').textContent.includes('CHƯA PHÂN LOẠI')"
+        )
+        page.locator(".static-summary").screenshot(
+            path=str(SCREENSHOTS / "deck-static.png")
+        )
+        page.locator('.nav[data-page="about"]').click()
+        page.wait_for_timeout(500)
+        page.locator(".pipeline").screenshot(
+            path=str(SCREENSHOTS / "deck-pipeline.png")
+        )
+        browser.close()
 
 
 def deck_html() -> str:
-    launch = image_data("launch-1440.png")
-    shap = image_data("simulation-result.png")
-    static = image_data("static-complete-summary.png")
-    styles = """<!doctype html><html lang="vi"><meta charset="utf-8"><title>Pre-Flight AI Guard · Pitch deck</title><style>
-@page{size:13.333in 7.5in;margin:0}*{box-sizing:border-box}html,body{margin:0;background:#fff7fb;color:#261923;font:18px/1.42 'Segoe UI',Arial,sans-serif}
-.slide{width:13.333in;height:7.5in;padding:.48in .68in .42in;position:relative;overflow:hidden;page-break-after:always;background:radial-gradient(ellipse at 92% 5%,#f9e0ee 0,transparent 38%),linear-gradient(135deg,#fff7fb,#fff)}
-.brand{font-weight:800;color:#a50064;font-size:15px;letter-spacing:.13em;text-transform:uppercase}.brand:before{content:'✚';background:#a50064;color:white;padding:7px 10px;border-radius:10px;margin-right:9px}
-h1{font-size:40px;line-height:1.08;letter-spacing:-1.3px;color:#681044;margin:26px 0 12px}h2{font-size:32px;line-height:1.12;color:#681044;margin:20px 0 10px}p{margin:0 0 12px;color:#554b56}.lead{font-size:22px;max-width:930px}.footer{position:absolute;bottom:.2in;left:.68in;right:.68in;border-top:1px solid #eadfe7;padding-top:8px;color:#857987;font-size:11px;display:flex;justify-content:space-between}.tag{display:inline-block;background:#f8e7f0;color:#8c0058;border-radius:20px;padding:7px 13px;font-size:14px;font-weight:700;margin:5px 6px 0 0}.row{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:center;margin-top:24px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}.card{background:white;border:1px solid #ead6e3;border-radius:17px;padding:18px 20px;box-shadow:0 10px 30px #6810440a}.card h3{color:#681044;margin:0 0 7px;font-size:20px}.card p{font-size:15px}.shot{width:100%;height:4.55in;object-fit:contain;object-position:top center;border:1px solid #ead6e3;border-radius:14px;background:#fff}.mini{font-size:13px;color:#776d79}.metric{font-size:35px;font-weight:800;color:#a50064;line-height:1}.metric-label{font-size:13px;color:#746b75;margin-top:8px}.flow{display:flex;align-items:center;gap:12px;margin:24px 0}.flow span{background:#fff;border:1px solid #ead6e3;border-radius:14px;padding:16px;font-weight:700;color:#681044;flex:1;text-align:center}.flow b{color:#a50064}.alert{background:#fff5de;border-color:#edc470}.dark{background:#681044;color:#fff;border:0}.dark h3,.dark p{color:white}.end{font-size:43px;color:#681044;margin-top:65px;max-width:850px}
+    logo = logo_data()
+    logo_light = logo_data(light=True)
+    overview = image_data("deck-overview.png")
+    scan = image_data("deck-scan-block.png")
+    shap = image_data("deck-shap.png")
+    static = image_data("deck-static.png")
+    pipeline = image_data("deck-pipeline.png")
+    live = LIVE_URL.replace("https://", "")
+    styles = """<!doctype html><html lang="vi"><meta charset="utf-8"><title>ScamGuard AI · Slide</title><style>
+@page{size:13.333in 7.5in;margin:0}*{box-sizing:border-box}html,body{margin:0;color:#16313c;font:20px/1.42 'Segoe UI',Arial,sans-serif}
+.slide{width:13.333in;height:7.5in;padding:.45in .68in .62in;position:relative;overflow:hidden;page-break-after:always;background:#f5f8f7;display:flex;flex-direction:column;justify-content:center}
+.dark{background:linear-gradient(112deg,#062a37 0%,#0c4050 62%,#0b6a6b 100%);color:#fff}.dark p,.dark li{color:#c9dfe1}.dark h1,.dark h2{color:#fff}
+.kicker{font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0d9b86}.dark .kicker{color:#80f3da}
+h1{font-size:52px;line-height:1.08;letter-spacing:-1.2px;margin:16px 0 14px}h2{font-size:40px;line-height:1.12;letter-spacing:-.8px;margin:10px 0 14px;color:#0c2a37}
+p{margin:0 0 12px;color:#3f5d65}.lead{font-size:23px;max-width:940px}.small{font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.row4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:#fff;border:1px solid #e4ebe9;border-radius:18px;padding:22px 24px;box-shadow:0 14px 40px rgba(18,45,55,.07)}.card h3{margin:0 0 8px;font-size:23px;color:#0c4050}.card p{font-size:17.5px;margin:0}
+.navy{background:#0c4050;border-color:#0c4050}.navy h3{color:#fff}.navy p{color:#c9dfe1}.warn{background:#fff8ec;border-color:#f2dcb6}.warn h3{color:#8a5f22}
+.shot{width:100%;border-radius:14px;border:1px solid #dbe6e4;box-shadow:0 18px 50px rgba(7,29,41,.16);background:#fff;display:block}
+.metric{font-size:50px;font-weight:800;line-height:1;color:#0d9b86}.dark .metric{color:#5ff0d2}.metric-label{font-size:15.5px;color:#56717a;margin-top:6px}
+.tag{display:inline-block;border-radius:20px;padding:6px 14px;font-size:15px;font-weight:800;margin:4px 6px 0 0;background:#e4faf4;color:#0a7563}.tag.bad{background:#ffeeef;color:#b3303d}.tag.warn{background:#fff2e7;color:#9a6618}
+.dark .tag{background:#164f54;color:#9ff7e1}
+.flow{display:flex;align-items:stretch;gap:10px;margin:18px 0}.flow div{flex:1;background:#fff;border:1px solid #e4ebe9;border-radius:14px;padding:18px;font-size:17px}.flow b{display:block;color:#0c4050;font-size:19px;margin-bottom:4px}.flow .ai{background:#0c4050;color:#c9dfe1;border-color:#0c4050}.flow .ai b{color:#fff}
+.foot{position:absolute;left:.68in;right:.68in;bottom:.2in;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#6b8389;border-top:1px solid #dbe6e4;padding-top:7px}.dark .foot{color:#8fb4b8;border-color:#ffffff22}
+.foot img{height:22px}.logo{height:78px;align-self:flex-start}table{width:100%;border-collapse:collapse;font-size:19px}td{padding:15px 12px;border-bottom:1px solid #e4ebe9;vertical-align:top}td:first-child{font-weight:800;color:#0c4050;width:28%}
+.link{font-size:30px;font-weight:800;color:#fff;text-decoration:none}
 </style>"""
+
+    def foot(number: int, dark: bool = False) -> str:
+        mark = logo_light if dark else logo
+        return f'<div class="foot"><span><img src="{mark}" alt=""></span><span>{number:02d} / 10</span></div>'
+
     slides = [
-        f"""<section class="slide"><div class="brand">Pre-Flight AI Guard</div><div class="row"><div><h1>Kiểm tra ứng dụng<br>trước khi mở ví</h1><p class="lead">Một lớp giải thích bằng tiếng Việt, giúp người dùng nhìn thấy tín hiệu bảo mật và biết bước xác minh tiếp theo.</p><span class="tag">Fintech Security Prototype</span><span class="tag">Demo nội bộ</span></div><img class="shot" src="{launch}" alt="Giao diện mô phỏng"></div><div class="footer"><span>Nguyên mẫu nghiên cứu · Không kết nối ví thật</span><span>01 / 08</span></div></section>""",
-        """<section class="slide"><div class="brand">01 · Vấn đề</div><h2>Quyền nhạy cảm khó đọc<br>khi người dùng đang vội</h2><p class="lead">Ứng dụng giả mạo có thể dùng tên công cụ AI để tạo cảm giác tin cậy, trong khi người dùng khó hiểu quyền Trợ năng, SMS hoặc hiển thị đè.</p><div class="flow"><span>Ứng dụng lạ</span><b>→</b><span>Yêu cầu quyền mạnh</span><b>→</b><span>Nguy cơ trước khi mở ví</span></div><div class="row3"><article class="card"><h3>Người lớn tuổi</h3><p>Thông báo kỹ thuật khó diễn giải nhanh.</p></article><article class="card"><h3>Gia đình</h3><p>Cần hướng dẫn dễ hiểu để kiểm tra trước thao tác tiền bạc.</p></article><article class="card"><h3>Prototype</h3><p>Biến tín hiệu thành cảnh báo có nguồn và bước xử lý.</p></article></div><div class="footer"><span>Không khẳng định mọi quyền nhạy cảm là độc hại</span><span>02 / 08</span></div></section>""",
-        f"""<section class="slide"><div class="brand">02 · Trải nghiệm</div><h2>Pre-flight trước khi mở ví</h2><p class="lead">Người thử chọn một kịch bản hoặc APK được phép chia sẻ, đọc kết quả và chọn hướng xử lý.</p><div class="flow"><span>Chuẩn bị</span><b>→</b><span>Kiểm tra</span><b>→</b><span>Kết quả & giải thích</span><b>→</b><span>Hướng xử lý</span></div><img class="shot" style="height:3.85in;object-position:top center" src="{launch}" alt="Màn hình mở ví demo"><div class="footer"><span>Giao diện responsive đã kiểm tra bằng Playwright ở 320 px trở lên</span><span>03 / 08</span></div></section>""",
-        """<section class="slide"><div class="brand">03 · Hai chế độ</div><h2>Bằng chứng phù hợp với từng nguồn dữ liệu</h2><div class="row"><article class="card"><span class="tag">A · Mô phỏng AI</span><h3>synthetic_v1 · 35 trường</h3><p>RandomForest ONNX + SHAP trên kịch bản tổng hợp; hành động ALLOW / VERIFY / BLOCK chỉ diễn ra trong simulator.</p><p class="mini">Đã có benchmark synthetic; không suy rộng thành hiệu quả malware ngoài đời.</p></article><article class="card"><span class="tag">B · Kiểm tra APK</span><h3>static_v2 · 32 bằng chứng</h3><p>Androguard đọc tĩnh manifest, metadata, service và tham chiếu API; hiển thị PRESENT / ABSENT / UNKNOWN.</p><p class="mini">Không có classifier hay điểm xác suất; thiếu dữ liệu là INDETERMINATE.</p></article></div><div class="footer"><span>Schema không bị trộn: 35, 32 và 470 chiều có vai trò khác nhau</span><span>04 / 08</span></div></section>""",
-        f"""<section class="slide"><div class="brand">04 · Giải thích</div><div class="row"><div><h2>Không chỉ cho điểm</h2><p class="lead">Trong chế độ mô phỏng, biểu đồ SHAP cho thấy trường nào làm điểm tăng/giảm.</p><div class="card"><h3>Tách rõ ba loại thông tin</h3><p>SHAP = đóng góp vào model; static evidence = dữ liệu Androguard quan sát; RULE_BASED = cảnh báo quy tắc, không phải SHAP.</p></div></div><img class="shot" src="{shap}" alt="Kết quả mô phỏng và giải thích"></div><div class="footer"><span>Ngôn ngữ giải thích và hành động chỉ có hiệu lực trong mô phỏng</span><span>05 / 08</span></div></section>""",
-        """<section class="slide"><div class="brand">05 · Kết quả nghiên cứu</div><h2>Giữ model nghiên cứu tách khỏi sản phẩm demo</h2><div class="row3"><article class="card"><h3>synthetic_v1</h3><div class="metric">0.044 ms</div><div class="metric-label">ONNX inference trung bình</div><p class="mini">Wallet-hold F1=1.000 · critical-block F1=0.984 · 106.8 KiB. Chỉ synthetic data.</p></article><article class="card"><h3>real_v2 · LightGBM</h3><div class="metric">98.25%</div><div class="metric-label">Recall trên internal test 600 mẫu</div><p class="mini">FPR 9.5% (19/200 benign) · research-only · 470 trace động</p></article><article class="card alert"><h3>static_v2</h3><div class="metric">NO-GO</div><div class="metric-label">Chưa đủ APK thực có nhãn Banking/SMS để train/test độc lập</div><p class="mini">Không đưa ra xác suất malware.</p></article></div><div class="row"><div class="card"><h3>real_v2 internal test</h3><p>Ma trận nhầm lẫn: TN 181 · FP 19 · FN 7 · TP 393.</p><p class="mini">Ngưỡng được chọn từ OOF; không retune theo test.</p></div><div class="card"><h3>Latency</h3><p>ONNX inference khác tổng thời gian API. APK tĩnh còn khởi chạy tiến trình parser; phải báo riêng theo benchmark local.</p></div></div><div class="footer"><span>Kết quả thật được trích từ các báo cáo trong repository</span><span>06 / 08</span></div></section>""",
-        f"""<section class="slide"><div class="brand">06 · Kiểm tra tĩnh</div><div class="row"><div><h2>Thiếu bằng chứng thì không kết luận an toàn</h2><p class="lead">Một APK fixture Trợ năng vô hại cho thấy nguồn khai báo. Nếu thiếu cấu hình, UI giữ UNKNOWN và INDETERMINATE.</p><div class="card alert"><h3>Không gán số 0 thay dữ liệu thiếu</h3><p>Ứng dụng hỗ trợ hợp lệ cũng có thể khai báo Trợ năng. Cảnh báo nhắc người dùng xác minh mục đích và nhà phát hành.</p></div></div><img class="shot" src="{static}" alt="Tóm tắt bằng chứng APK tĩnh"></div><div class="footer"><span>APK chỉ được đọc, không cài hoặc thực thi</span><span>07 / 08</span></div></section>""",
-        """<section class="slide"><div class="brand">07 · Lộ trình</div><h2>Prototype trung thực, sẵn sàng cho bước kiểm định</h2><div class="row"><div><div class="flow"><span>Thu thập APK có nguồn/nhãn rõ</span><b>→</b><span>Kiểm định độc lập</span><b>→</b><span>Pilot cùng ngân hàng</span></div><p>Để tích hợp thật cần corpus phù hợp, thẩm định false positive, threat modeling, privacy review và thiết kế cùng ngân hàng. Những việc đó chưa nằm trong demo.</p><div class="card dark"><h3>Trạng thái hiện tại</h3><p>API + giao diện local; synthetic_v1 chạy mô phỏng; static_v2 hiển thị evidence; real_v2 giữ research-only.</p></div></div><div><h2 class="end">An toàn bắt đầu từ một bước xác minh dễ hiểu.</h2><p class="lead">Pre-Flight AI Guard · Demo nội bộ</p></div></div><div class="footer"><span>Không publish hoặc tích hợp ngân hàng trong Phase 12</span><span>08 / 08</span></div></section>""",
+        f"""<section class="slide dark"><img class="logo" src="{logo_light}" alt="ScamGuard AI"><div class="row" style="margin-top:28px"><div><div class="kicker">MoMo TechDay 2026 · Imagine the Future Workspace</div><h1>Kiểm tra AI<br>trước khi mở ví</h1><p class="lead">Phát hiện ứng dụng giả mạo "công cụ AI" đang chiếm quyền Trợ năng, giải thích lý do bằng tiếng Việt và khóa luồng mở ví trước khi người dùng mất tiền.</p><span class="tag">Chống lừa đảo</span><span class="tag">An ninh mạng</span><p style="margin-top:22px">Dùng thử: <a class="link" href="{LIVE_URL}" style="font-size:22px">{live}</a></p></div><img class="shot" src="{overview}" alt="Trang Tổng quan"></div>{foot(1, dark=True)}</section>""",
+        f"""<section class="slide"><div class="kicker">01 · Vấn đề</div><h2>Trojan ngân hàng đội lốt ứng dụng AI</h2><p class="lead">Ứng dụng giả danh trợ lý AI, chỉnh ảnh hay giọng nói dụ người dùng bật quyền Trợ năng. Từ đó chúng đọc màn hình, vẽ lớp phủ lên ứng dụng ví và tự bấm thay người dùng.</p><div class="flow"><div><b>1. Tải app "AI"</b>Tên và giao diện tạo cảm giác tin cậy</div><div><b>2. Xin quyền mạnh</b>Trợ năng, hiển thị đè, SMS</div><div><b>3. Mở ví điện tử</b>App độc hại đọc và điều khiển màn hình</div><div><b>4. Mất tiền, mất OTP</b>Giao dịch bị thực hiện thay người dùng</div></div><div class="row3"><div class="card"><h3>Người lớn tuổi</h3><p>Khó hiểu ý nghĩa quyền Trợ năng và cảnh báo kỹ thuật.</p></div><div class="card"><h3>Cảnh báo chung chung</h3><p>Hệ điều hành chỉ hỏi cấp quyền, không giải thích rủi ro tài chính.</p></div><div class="card"><h3>Thời điểm then chốt</h3><p>Khoảnh khắc mở ví là lúc cần kiểm tra nhất, nhưng hiện chưa có bước nào.</p></div></div>{foot(2)}</section>""",
+        f"""<section class="slide"><div class="kicker">02 · Giải pháp</div><h2>Pre-Flight: một bước kiểm tra AI ngay trước khi ví mở</h2><div class="row" style="align-items:start"><div><p class="lead">Mô hình AI chấm điểm rủi ro từ quyền, lời gọi API và metadata của ứng dụng, giải thích từng lý do bằng SHAP và quyết định luồng mở ví.</p><div class="row3" style="margin-top:18px"><div class="card"><span class="tag">ALLOW</span><p style="margin-top:8px">Dưới 35 điểm: ví được mở</p></div><div class="card"><span class="tag warn">VERIFY</span><p style="margin-top:8px">35 đến dưới 85: tạm giữ để xác minh</p></div><div class="card"><span class="tag bad">BLOCK</span><p style="margin-top:8px">Từ 85: khóa luồng mở ví</p></div></div></div><div class="card navy"><h3>Human Centered · AI Powered</h3><p>Giải thích bằng tiếng Việt, 3 lý do chính, checklist 4 bước tự xử lý. AI đề xuất; con người quyết định. Không có thao tác nào tự động thay đổi điện thoại.</p><p style="margin-top:12px">Người dùng: chủ ví cá nhân, đặc biệt người lớn tuổi. Đối tượng phụ: đội vận hành và bảo mật ví dùng API và báo cáo JSON.</p></div></div>{foot(3)}</section>""",
+        f"""<section class="slide"><div class="kicker">03 · Trải nghiệm</div><div class="row" style="grid-template-columns:1.25fr 1fr"><img class="shot" src="{scan}" alt="Quét AI Voice Pro"><div><h2>Ví khóa ngay khi phát hiện rủi ro</h2><p>Người dùng chọn ứng dụng cần kiểm tra trên điện thoại ví mô phỏng. Kết quả do mô hình trên máy chủ trả về trong khoảng 0,1 giây.</p><div class="card" style="margin-top:14px"><h3>AI Voice Pro (mẫu rủi ro)</h3><p>Điểm 99,9/100 · BLOCK · nút mở ví bị khóa · hướng xử lý hiện ngay.</p></div><div class="card" style="margin-top:12px"><h3>AI chỉnh ảnh (mẫu hợp lệ)</h3><p>Điểm 0,3/100 · ALLOW · ví mô phỏng mở bình thường.</p></div></div></div>{foot(4)}</section>""",
+        f"""<section class="slide"><div class="kicker">04 · AI nằm ở đâu</div><h2>AI là lõi quyết định, không phải tính năng phụ</h2><img class="shot" src="{pipeline}" alt="Luồng AI" style="margin:6px 0 18px"><div class="row3"><div class="card navy"><h3>Mô hình AI</h3><p>RandomForest 35 đặc trưng, chọn từ 4 mô hình (LogisticRegression, RandomForest, XGBoost, LightGBM), chạy ONNX Runtime.</p></div><div class="card navy"><h3>Giải thích AI</h3><p>SHAP TreeExplainer tính mức đóng góp của từng đặc trưng vào điểm rủi ro.</p></div><div class="card"><h3>Bỏ AI là hết sản phẩm</h3><p>Quyết định ALLOW / VERIFY / BLOCK và lời giải thích đều đến từ mô hình.</p></div></div>{foot(5)}</section>""",
+        f"""<section class="slide"><div class="kicker">05 · Giải thích được</div><div class="row" style="grid-template-columns:1fr 1.15fr"><div><h2>Mỗi cảnh báo đều có lý do</h2><p class="lead">Biểu đồ SHAP cho biết tín hiệu nào đẩy điểm lên (đỏ) hay kéo xuống (xanh), kèm câu giải thích tiếng Việt.</p><div class="card"><h3>Ba loại thông tin tách bạch</h3><p><b>SHAP</b>: đóng góp vào mô hình. <b>Bằng chứng tĩnh</b>: dữ liệu đọc từ APK. <b>RULE_BASED</b>: cảnh báo theo quy tắc, không phải SHAP.</p></div></div><img class="shot" src="{shap}" alt="Giải thích SHAP"></div>{foot(6)}</section>""",
+        f"""<section class="slide"><div class="kicker">06 · Kiểm tra APK thật</div><div class="row" style="grid-template-columns:1fr 1.1fr"><div><h2>Đọc APK, không chạy APK</h2><p class="lead">Androguard đọc tĩnh manifest, resource và DEX trong tiến trình riêng có timeout: 32 trường PRESENT / ABSENT / UNKNOWN cùng nguồn bằng chứng.</p><div class="card warn"><h3>Trung thực với dữ liệu</h3><p>Chưa có APK Banking/SMS thật được gán nhãn, nên chế độ này chưa có classifier và không đưa xác suất malware. Thiếu dữ liệu là INDETERMINATE, không bao giờ báo SAFE.</p></div></div><img class="shot" src="{static}" alt="Kiểm tra APK tĩnh"></div>{foot(7)}</section>""",
+        f"""<section class="slide dark"><div class="kicker">07 · Bằng chứng kỹ thuật</div><h2>Đã chạy trực tuyến và được kiểm thử tự động</h2><div class="row4" style="margin-top:18px"><div class="card" style="background:#0f3a48;border-color:#1d5a5e"><div class="metric">~0,2 ms</div><div class="metric-label" style="color:#9fc3c7">Suy luận ONNX mỗi lượt quét</div></div><div class="card" style="background:#0f3a48;border-color:#1d5a5e"><div class="metric">0,984</div><div class="metric-label" style="color:#9fc3c7">F1 chặn trên 1.000 mẫu test tổng hợp (giữ ví: 1,000)</div></div><div class="card" style="background:#0f3a48;border-color:#1d5a5e"><div class="metric">98,25%</div><div class="metric-label" style="color:#9fc3c7">Recall mô hình nghiên cứu real_v2 trên CICMalDroid (FPR 9,5%)</div></div><div class="card" style="background:#0f3a48;border-color:#1d5a5e"><div class="metric">3</div><div class="metric-label" style="color:#9fc3c7">Kích thước màn hình kiểm thử giao diện tự động</div></div></div><div class="row" style="margin-top:22px;align-items:start"><div><p><b style="color:#fff">Kiến trúc:</b> FastAPI + ONNX Runtime + SHAP + Androguard; giao diện web 7 trang; triển khai trên Hugging Face Spaces.</p><p><b style="color:#fff">Kiểm thử:</b> pytest cho API và parser; Playwright kiểm tra 7 trang, mọi nút, chống XSS, chạy cả trên bản trực tuyến.</p></div><div><p><b style="color:#fff">Lưu ý:</b> F1 của synthetic_v1 đo trên dữ liệu tổng hợp, chưa phản ánh tỷ lệ phát hiện ngoài đời. real_v2 dùng đặc trưng hành vi động nên chưa bật trong sản phẩm.</p></div></div>{foot(8, dark=True)}</section>""",
+        f"""<section class="slide"><div class="kicker">08 · Bám sát đề bài</div><h2>Đáp ứng từng yêu cầu của cuộc thi</h2><div class="card" style="padding:8px 18px"><table><tr><td>Chủ đề</td><td>Chống lừa đảo (cảnh báo trước khi mất tiền, OTP) và An ninh mạng (phát hiện tổ hợp quyền, API nguy hiểm; đọc tĩnh APK).</td></tr><tr><td>Người dùng</td><td>Chủ ví cá nhân, đặc biệt người lớn tuổi; đội vận hành, bảo mật ví.</td></tr><tr><td>AI là cốt lõi</td><td>Quyết định mở ví và lời giải thích đến trực tiếp từ mô hình RandomForest (ONNX) và SHAP.</td></tr><tr><td>Dùng được trực tuyến</td><td>{live}: ban giám khảo tự dùng thử, không cần tài khoản, không phụ thuộc máy của đội.</td></tr><tr><td>Human Centered</td><td>Tiếng Việt, lý do cụ thể, checklist tự xử lý; con người giữ quyền quyết định.</td></tr></table></div>{foot(9)}</section>""",
+        f"""<section class="slide dark"><div class="kicker">09 · Lộ trình</div><div class="row" style="align-items:start;margin-top:10px"><div><h2>Từ demo đến lớp bảo vệ trong ví thật</h2><div class="flow"><div style="background:#0f3a48;border-color:#1d5a5e;color:#c9dfe1"><b style="color:#fff">1. Dữ liệu thật</b>Thu thập APK có nguồn và nhãn rõ</div><div style="background:#0f3a48;border-color:#1d5a5e;color:#c9dfe1"><b style="color:#fff">2. Kiểm định</b>Huấn luyện static_v2, đo false positive độc lập</div><div style="background:#0f3a48;border-color:#1d5a5e;color:#c9dfe1"><b style="color:#fff">3. Thí điểm</b>Tích hợp gate trong ứng dụng ví, có giám sát</div></div><p>Giới hạn hiện tại: mô hình đang chạy học trên dữ liệu tổng hợp; quyết định mở ví chỉ có hiệu lực trong ví mô phỏng; chưa kết nối MoMo hay ngân hàng.</p></div><div><h1 style="font-size:40px;margin-top:6px">An toàn bắt đầu từ một bước kiểm tra dễ hiểu.</h1><p style="margin-top:18px">Dùng thử</p><a class="link" href="{LIVE_URL}">{live}</a><p style="margin-top:14px">Mã nguồn: github.com/MissioDuong/Momo-project</p></div></div>{foot(10, dark=True)}</section>""",
     ]
     return styles + "<body>" + "".join(slides) + "</body></html>"
 
 
-def main() -> None:
+def main(product_only: bool = False) -> None:
     RELEASE.mkdir(parents=True, exist_ok=True)
     product_path = DOCS / "product_guide.html"
     deck_path = DOCS / "pitch_deck.html"
-    product_path.write_text(PRODUCT_HTML, encoding="utf-8", newline="\n")
-    deck_path.write_text(deck_html(), encoding="utf-8", newline="\n")
+    product_path.write_text(product_html(), encoding="utf-8", newline="\n")
+    if not product_only:
+        deck_path.write_text(deck_html(), encoding="utf-8", newline="\n")
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
             headless=True,
@@ -102,18 +209,29 @@ def main() -> None:
             print_background=True,
             prefer_css_page_size=True,
         )
-        page.goto(deck_path.as_uri(), wait_until="load")
-        page.pdf(
-            path=str(RELEASE / "pitch_deck.pdf"),
-            print_background=True,
-            prefer_css_page_size=True,
-        )
+        if not product_only:
+            page.goto(deck_path.as_uri(), wait_until="load")
+            page.pdf(
+                path=str(RELEASE / "pitch_deck.pdf"),
+                print_background=True,
+                prefer_css_page_size=True,
+            )
         browser.close()
-    for path in (RELEASE / "product_guide.pdf", RELEASE / "pitch_deck.pdf"):
+    outputs = ["product_guide.pdf"]
+    if not product_only:
+        outputs.append("pitch_deck.pdf")
+    for path in (RELEASE / name for name in outputs):
         data = path.read_bytes()
         pages = len(re.findall(rb"/Type\s*/Page(?!s)", data))
         print(f"{path.name}: {path.stat().st_size} bytes, {pages} pages")
 
 
 if __name__ == "__main__":
-    main()
+    if "--capture" in sys.argv:
+        capture_screenshots(
+            sys.argv[sys.argv.index("--capture") + 1]
+            if len(sys.argv) > sys.argv.index("--capture") + 1
+            and sys.argv[sys.argv.index("--capture") + 1].startswith("http")
+            else LIVE_URL
+        )
+    main(product_only="--product-only" in sys.argv)

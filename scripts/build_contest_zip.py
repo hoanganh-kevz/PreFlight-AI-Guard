@@ -81,6 +81,7 @@ def main() -> None:
         )
         for name in (
             "scripts/verify_contest_ui.py",
+            "scripts/verify_scamguard_ui.py",
             "scripts/measure_demo_latency.py",
             "scripts/record_demo_video.py",
             "scripts/create_contest_pdfs.py",
