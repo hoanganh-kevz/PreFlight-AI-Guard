@@ -1,0 +1,51 @@
+{
+  "fixture_type": "APK tự biên dịch, ký bằng khóa kiểm thử công khai; không phải dữ liệu huấn luyện.",
+  "sdk_build_tools": "36.1.0",
+  "sdk_platform": "android-36",
+  "records": [
+    {
+      "file": "controlled_benign.apk",
+      "sha256": "7a80527e0046ac8a94f352f764ca57c4e9c29e06a881cecd450bb56eee05218f",
+      "bytes": 8671,
+      "source": "scripts/build_static_v2_fixtures.py và mã Java/XML trong build/",
+      "harmless": true,
+      "installed_or_executed": false,
+      "accessibility_declared": false,
+      "configuration_linked": false,
+      "conflicting_resource_variants": false
+    },
+    {
+      "file": "controlled_accessibility.apk",
+      "sha256": "b2d6f72f5340f3b61e587415b1870d9c6882fa611bbba3413935c24a46bbd8a9",
+      "bytes": 12767,
+      "source": "scripts/build_static_v2_fixtures.py và mã Java/XML trong build/",
+      "harmless": true,
+      "installed_or_executed": false,
+      "accessibility_declared": true,
+      "configuration_linked": true,
+      "conflicting_resource_variants": false
+    },
+    {
+      "file": "controlled_missing_config.apk",
+      "sha256": "57d72031abf53cc2db25b36a31ff7161c4750c190eecd091d195f257de5336c9",
+      "bytes": 12767,
+      "source": "scripts/build_static_v2_fixtures.py và mã Java/XML trong build/",
+      "harmless": true,
+      "installed_or_executed": false,
+      "accessibility_declared": true,
+      "configuration_linked": false,
+      "conflicting_resource_variants": false
+    },
+    {
+      "file": "controlled_resource_variants.apk",
+      "sha256": "24f1e32b3e11a5a0679ac1579a8ba2e5a42f003ca8e5edfd7ee1a204416f6c32",
+      "bytes": 12767,
+      "source": "scripts/build_static_v2_fixtures.py và mã Java/XML trong build/",
+      "harmless": true,
+      "installed_or_executed": false,
+      "accessibility_declared": true,
+      "configuration_linked": true,
+      "conflicting_resource_variants": true
+    }
+  ]
+}

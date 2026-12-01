@@ -1,0 +1,2 @@
+# Chỉ cần khi chạy kiểm tra giao diện/trình duyệt hoặc dựng lại tài liệu.
+playwright==1.65.2

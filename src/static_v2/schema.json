@@ -1,0 +1,263 @@
+{
+  "schema_id": "static_v2_32_v1",
+  "status": "EXTRACTOR_IMPLEMENTED_NO_MODEL",
+  "trained": false,
+  "activation_allowed": false,
+  "requires_approval": false,
+  "feature_count": 32,
+  "features": [
+    {
+      "name": "perm_requested_system_alert_window",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.SYSTEM_ALERT_WINDOW; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_receive_sms",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.RECEIVE_SMS; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_read_sms",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.READ_SMS; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_send_sms",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.SEND_SMS; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_request_install_packages",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.REQUEST_INSTALL_PACKAGES; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_read_contacts",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.READ_CONTACTS; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_record_audio",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.RECORD_AUDIO; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_camera",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.CAMERA; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_get_tasks",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.GET_TASKS; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_write_settings",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.WRITE_SETTINGS; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_internet",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.INTERNET; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_read_external_storage",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.READ_EXTERNAL_STORAGE; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_read_phone_state",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.READ_PHONE_STATE; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_receive_boot_completed",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.RECEIVE_BOOT_COMPLETED; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "perm_requested_wake_lock",
+      "type": "binary",
+      "source": "AndroidManifest.xml",
+      "definition": "Có uses-permission hoặc uses-permission-sdk-23 khai báo chính xác android.permission.WAKE_LOCK; không suy ra đã cấp quyền."
+    },
+    {
+      "name": "service_binds_accessibility",
+      "type": "binary",
+      "source": "Manifest và resource liên kết",
+      "definition": "Có service với android:permission chính xác BIND_ACCESSIBILITY_SERVICE; không suy ra service đang bật."
+    },
+    {
+      "name": "service_binds_notification_listener",
+      "type": "binary",
+      "source": "Manifest và resource liên kết",
+      "definition": "Có service với android:permission chính xác BIND_NOTIFICATION_LISTENER_SERVICE."
+    },
+    {
+      "name": "accessibility_can_retrieve_content",
+      "type": "binary",
+      "source": "Manifest và resource liên kết",
+      "definition": "Có cấu hình canRetrieveWindowContent=true trong resource được metadata android.accessibilityservice của đúng service tham chiếu; resource không giải được là UNKNOWN."
+    },
+    {
+      "name": "exported_service_count_explicit",
+      "type": "nonnegative_integer",
+      "source": "Manifest và resource liên kết",
+      "definition": "Số service có android:exported=true explicit; không phải số exported hiệu lực."
+    },
+    {
+      "name": "uses_cleartext_traffic_explicit",
+      "type": "binary",
+      "source": "Manifest và resource liên kết",
+      "definition": "application khai báo usesCleartextTraffic=true explicit; 0 không có nghĩa mọi lưu lượng đã được mã hóa."
+    },
+    {
+      "name": "dex_method_id_accessibility_get_root_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/accessibilityservice/AccessibilityService;"
+      ],
+      "method_exact_or_any": "getRootInActiveWindow",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_accessibility_global_action_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/accessibilityservice/AccessibilityService;"
+      ],
+      "method_exact_or_any": "performGlobalAction",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_sms_manager_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/telephony/SmsManager;",
+        "Landroid/telephony/gsm/SmsManager;"
+      ],
+      "method_exact_or_any": "*",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_dex_class_loader_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Ldalvik/system/DexClassLoader;"
+      ],
+      "method_exact_or_any": "*",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_http_url_connection_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Ljava/net/HttpURLConnection;"
+      ],
+      "method_exact_or_any": "*",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_telephony_device_id_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/telephony/TelephonyManager;"
+      ],
+      "method_exact_or_any": "getDeviceId",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_component_state_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/content/pm/PackageManager;"
+      ],
+      "method_exact_or_any": "setComponentEnabledSetting",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_installed_packages_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/content/pm/PackageManager;"
+      ],
+      "method_exact_or_any": "getInstalledPackages",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_runtime_exec_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Ljava/lang/Runtime;"
+      ],
+      "method_exact_or_any": "exec",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "dex_method_id_webview_load_url_present",
+      "type": "binary",
+      "source": "Toàn bộ classes*.dex",
+      "owners_exact": [
+        "Landroid/webkit/WebView;"
+      ],
+      "method_exact_or_any": "loadUrl",
+      "definition": "Có method-ID khớp owner và method (* là mọi method của owner); không đo số invocation, không chứng minh mã đã chạy."
+    },
+    {
+      "name": "min_sdk_effective",
+      "type": "positive_integer",
+      "source": "Manifest uses-sdk",
+      "definition": "Đọc số nguyên; vắng minSdk dùng mặc định Android=1, vắng targetSdk dùng minSdk; chỉ khi manifest đã đọc đầy đủ. Codename/lỗi giải resource là UNKNOWN."
+    },
+    {
+      "name": "target_sdk_effective",
+      "type": "positive_integer",
+      "source": "Manifest uses-sdk",
+      "definition": "Đọc số nguyên; vắng minSdk dùng mặc định Android=1, vắng targetSdk dùng minSdk; chỉ khi manifest đã đọc đầy đủ. Codename/lỗi giải resource là UNKNOWN."
+    }
+  ],
+  "unknown_policy": "PRESENT: ?? quan s?t gi? tr? d??ng; ABSENT: ?? x?c minh gi? tr? 0; UNKNOWN: value=null. N?u b?t k? tr??ng b?t bu?c UNKNOWN th? t? ch?i t?o vector, kh?ng t? ??m 0.",
+  "absence_policy": "0 chỉ khi bộ phân tích đã bao phủ đầy đủ nguồn cần thiết và xác nhận không có chỉ báo. Cờ explicit không nói đến hiệu lực runtime. Không có service Trợ năng => cấu hình gắn service được xác nhận vắng mặt.",
+  "dex_limitations": "Method-ID không phải invocation. Owner chính xác có thể bỏ sót subclass, reflection, native code, mã tải động; chưa quan sát không có nghĩa không có khả năng nguy hiểm.",
+  "excluded_old_features": [
+    "has_ai_keyword_in_name",
+    "is_sideloaded_signature",
+    "permission_to_api_ratio",
+    "sensitive_permission_count"
+  ],
+  "notes": "Ch? extractor ??c l?p. Kh?ng n?p m? h?nh, kh?ng thay synthetic_v1/real_v2 ho?c API ?ang ho?t ??ng.",
+  "schema_version": "1.0.0",
+  "extractor_version": "1.0.0",
+  "observation_states": {
+    "PRESENT": "C? b?ng ch?ng ??ng ??nh ngh?a; binary=1 ho?c s? ??m/SDK l?n h?n 0.",
+    "ABSENT": "?? ??c ??y ?? ngu?n b?t bu?c v? gi? tr? ??ng ??nh ngh?a b?ng 0.",
+    "UNKNOWN": "Ngu?n thi?u, l?i ??c, b? gi?i h?n ho?c nhi?u bi?n th? m?u thu?n; value=null."
+  },
+  "tensor_contract": "float32[N,32]; ch? t?o khi c? 32 gi? tr? ?? bi?t, kh?ng suy lu?n m? h?nh.",
+  "resource_policy": "Gi?i resource ???c manifest tham chi?u b?ng resources.arsc; kh?ng ?o?n t? t?n t?p. Bi?n th? boolean m?u thu?n l? UNKNOWN.",
+  "runtime_policy": "Permission granted, Accessibility enabled v? API execution lu?n UNKNOWN trong ph?n t?ch t?nh."
+}

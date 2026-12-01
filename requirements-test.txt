@@ -1,0 +1,4 @@
+# Phụ thuộc kiểm thử API/UI; cài thêm trên môi trường đã có requirements-runtime.txt.
+pytest==9.2.0
+httpx==0.29.0
+playwright==1.65.2

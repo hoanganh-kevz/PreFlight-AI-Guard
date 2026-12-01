@@ -1,0 +1,78 @@
+{
+  "purpose": "Only Unicode long dash to ASCII hyphen and CRLF to LF normalization in text files",
+  "files": [
+    {
+      "path": "notebooks/01_benchmark_tieng_viet.ipynb",
+      "sha256_before": "2cf73a71b225d20546b5b3ec0bd8982689e00a7d8ac6d1687c690311cd393b28",
+      "sha256_after": "786c2ba8e1f3da09091b1f79a965aaeab629a986377d952adb34af42478bbd62",
+      "replaced_count": 3,
+      "line_endings_crlf_to_lf": 0,
+      "protected": true,
+      "unicode_counts": {
+        "u2012": 0,
+        "u2013": 0,
+        "u2014": 3,
+        "u2015": 0
+      }
+    },
+    {
+      "path": "notebooks/02_du_lieu_that_tieng_viet.ipynb",
+      "sha256_before": "181e21b014d77fc56e8be93fe5696d504f8452627794b3e12efe7ab450e17363",
+      "sha256_after": "4d8d53cfb2ef13a578beb6ac77ee38d45ed34973d6b970c3cb552aa5b2316004",
+      "replaced_count": 2,
+      "line_endings_crlf_to_lf": 0,
+      "protected": true,
+      "unicode_counts": {
+        "u2012": 0,
+        "u2013": 1,
+        "u2014": 1,
+        "u2015": 0
+      }
+    },
+    {
+      "path": "notebooks/03_toi_uu_lap_cv_tieng_viet.ipynb",
+      "sha256_before": "f50741c6265ab7e3fbb638d91f882570dea0ce72281a8b7fcd64cc4a7cc3abf9",
+      "sha256_after": "ab3c42179fe10db7d875f01cacd26a4a385b3a37c3de8a10b433d3dc78250de8",
+      "replaced_count": 1,
+      "line_endings_crlf_to_lf": 0,
+      "protected": true,
+      "unicode_counts": {
+        "u2012": 0,
+        "u2013": 0,
+        "u2014": 1,
+        "u2015": 0
+      }
+    },
+    {
+      "path": "reports/static_v2_readiness/data_readiness_report.md",
+      "sha256_before": "bc0a9425c35fd6412873098399a0970982ac79a0b65a707d204610dddf526fb8",
+      "sha256_after": "7891bd692cd4783f7dca70ad65d5f56b3c11c15a5d735c325cd3742be102b350",
+      "replaced_count": 5,
+      "line_endings_crlf_to_lf": 0,
+      "protected": true,
+      "unicode_counts": {
+        "u2012": 0,
+        "u2013": 4,
+        "u2014": 1,
+        "u2015": 0
+      }
+    },
+    {
+      "path": "reports/static_v2_validation/validation_report.md",
+      "sha256_before": "6196f382bee046e42c2f490b99c93869b2d1e2c3247cef92e0597b1d046bfd33",
+      "sha256_after": "5480e7abf6a20f634bff0b31c0b420a1d85003cf5ceeacf08f477518c04d4415",
+      "replaced_count": 3,
+      "line_endings_crlf_to_lf": 0,
+      "protected": true,
+      "unicode_counts": {
+        "u2012": 0,
+        "u2013": 2,
+        "u2014": 1,
+        "u2015": 0
+      }
+    }
+  ],
+  "total_files": 5,
+  "total_dashes_replaced": 14,
+  "total_crlf_normalized": 0
+}

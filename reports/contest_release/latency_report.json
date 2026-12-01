@@ -1,0 +1,62 @@
+{
+  "method": "FastAPI TestClient; local warm process; no external network",
+  "recorded_at": "2026-11-30T22:48:26+0700",
+  "active_model": "synthetic_v1",
+  "simulation": {
+    "api_roundtrip_wall_ms": {
+      "samples": 7,
+      "mean_ms": 70.099,
+      "median_ms": 68.987,
+      "p95_ms_nearest_rank": 99.224,
+      "min_ms": 53.465,
+      "max_ms": 99.224
+    },
+    "engine_scan_ms": {
+      "samples": 7,
+      "mean_ms": 61.378,
+      "median_ms": 60.963,
+      "p95_ms_nearest_rank": 89.956,
+      "min_ms": 45.566,
+      "max_ms": 89.956
+    },
+    "onnx_inference_ms": {
+      "samples": 7,
+      "mean_ms": 0.333,
+      "median_ms": 0.273,
+      "p95_ms_nearest_rank": 0.64,
+      "min_ms": 0.238,
+      "max_ms": 0.64
+    }
+  },
+  "static_v2_complete_fixture": {
+    "api_roundtrip_wall_ms": {
+      "samples": 3,
+      "mean_ms": 2650.966,
+      "median_ms": 2669.154,
+      "p95_ms_nearest_rank": 2683.394,
+      "min_ms": 2600.349,
+      "max_ms": 2683.394
+    },
+    "parser_subprocess_ms": {
+      "samples": 3,
+      "mean_ms": 2640.584,
+      "median_ms": 2659.407,
+      "p95_ms_nearest_rank": 2673.839,
+      "min_ms": 2588.505,
+      "max_ms": 2673.839
+    },
+    "note": "APK fixture vô hại; thời gian bao gồm khởi chạy subprocess Androguard."
+  },
+  "static_v2_incomplete_fixture": {
+    "api_roundtrip_wall_ms": {
+      "samples": 1,
+      "mean_ms": 2998.526,
+      "median_ms": 2998.526,
+      "p95_ms_nearest_rank": 2998.526,
+      "min_ms": 2998.526,
+      "max_ms": 2998.526
+    },
+    "verdict": "INDETERMINATE"
+  },
+  "limits": "Đo local một lần chạy môi trường hiện tại; không đại diện production, mạng thật hoặc thời gian khởi động lạnh."
+}

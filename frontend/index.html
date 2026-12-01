@@ -1,0 +1,1344 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#a50064" />
+    <title>Pre-Flight AI Guard · Kiểm tra trước khi mở ví</title>
+    <link rel="stylesheet" href="/assets/release.css" />
+    <script
+      defer
+      src="/assets/vendor/chart.umd.min.js"
+    ></script>
+    <style>
+      :root {
+        --pink: #a50064;
+        --plum: #681044;
+        --ink: #261923;
+        --muted: #746b75;
+        --line: #eadfe7;
+        --bg: #fff7fb;
+        --green: #087957;
+        --red: #c92a40;
+        --amber: #a85f00;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 Inter,
+          Segoe UI,
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: wait;
+        opacity: 0.55;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      textarea:focus-visible,
+      .drop:focus-visible {
+        outline: 3px solid #eeb6d7;
+        outline-offset: 3px;
+      }
+      header {
+        background: white;
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar {
+        max-width: 1280px;
+        margin: auto;
+        min-height: 84px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        padding: 16px 28px;
+      }
+      .brand {
+        min-width: 0;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .logo {
+        width: 43px;
+        height: 46px;
+        background: var(--pink);
+        color: white;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        font-size: 25px;
+      }
+      .brand strong {
+        font-size: 19px;
+        letter-spacing: -0.5px;
+      }
+      .brand small {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .system {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #d97706;
+      }
+      .dot.ready {
+        background: var(--green);
+      }
+      main {
+        max-width: 1280px;
+        margin: auto;
+        padding: 32px 28px 20px;
+      }
+      .intro {
+        margin-bottom: 28px;
+      }
+      .intro h1 {
+        font-size: clamp(25px, 3vw, 34px);
+        line-height: 1.2;
+        letter-spacing: -1px;
+        margin: 0 0 9px;
+      }
+      .intro p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 390px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .panel {
+        min-width: 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: 0 4px 18px #68104405;
+      }
+      .left {
+        padding: 20px;
+      }
+      .section-title {
+        margin: 0 0 14px;
+        font-size: 17px;
+      }
+      .phone {
+        max-width: 320px;
+        margin: 0 auto 22px;
+        background: #fff7fb;
+        border: 7px solid #2c202a;
+        border-radius: 37px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: 0 12px 24px #3015291a;
+      }
+      .phone-top {
+        background: var(--plum);
+        color: white;
+        padding: 9px 19px 22px;
+      }
+      .phone-status {
+        display: flex;
+        justify-content: space-between;
+        font-size: 10px;
+        margin-bottom: 24px;
+      }
+      .island {
+        height: 15px;
+        background: #2c202a;
+        width: 95px;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        top: 0;
+        border-radius: 0 0 12px 12px;
+      }
+      .wallet-brand {
+        font-size: 16px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+      }
+      .wallet-brand span {
+        font-size: 11px;
+        opacity: 0.7;
+        font-weight: 400;
+      }
+      .phone-body {
+        padding: 19px 15px 15px;
+        min-height: 385px;
+      }
+      .greeting {
+        margin: 0 0 13px;
+        font-size: 14px;
+      }
+      .balance {
+        background: linear-gradient(130deg, #681044, #a50064);
+        color: white;
+        border-radius: 15px;
+        padding: 19px;
+      }
+      .balance small {
+        opacity: 0.8;
+        font-size: 11px;
+      }
+      .balance strong {
+        display: block;
+        font-size: 27px;
+        letter-spacing: -0.5px;
+        margin: 4px 0 13px;
+      }
+      .balance span {
+        font-size: 11px;
+        opacity: 0.75;
+      }
+      .app-card {
+        margin: 16px 0;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 12px;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+      .app-icon {
+        height: 38px;
+        width: 38px;
+        border-radius: 10px;
+        background: #f8e7f2;
+        display: grid;
+        place-items: center;
+        color: var(--pink);
+        font-size: 20px;
+        flex-shrink: 0;
+      }
+      .app-card strong {
+        font-size: 12px;
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      .app-card small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .phone-notice {
+        min-height: 53px;
+        font-size: 11px;
+        background: #fbf2f8;
+        padding: 10px;
+        border-radius: 9px;
+        color: var(--plum);
+      }
+      .phone-notice.blocked {
+        background: #fff0f0;
+        color: var(--red);
+      }
+      .phone-notice.safe {
+        background: #eaf8f1;
+        color: var(--green);
+      }
+      .primary {
+        border: 1px solid var(--pink);
+        background: var(--pink);
+        color: white;
+        border-radius: 10px;
+        padding: 11px 16px;
+        font-weight: 650;
+      }
+      .secondary {
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 10px;
+        color: var(--ink);
+        padding: 10px 13px;
+      }
+      .wallet-button {
+        width: 100%;
+        margin-top: 14px;
+        font-size: 12px;
+      }
+      .home-bar {
+        height: 4px;
+        background: #2c202a;
+        width: 95px;
+        border-radius: 4px;
+        margin: 12px auto;
+      }
+      .scenarios {
+        display: grid;
+        gap: 8px;
+      }
+      .scenario {
+        display: flex;
+        align-items: center;
+        text-align: left;
+        gap: 11px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 12px;
+      }
+      .scenario:hover,
+      .scenario.selected {
+        border-color: var(--pink);
+        background: #fff7fb;
+      }
+      .scenario .symbol {
+        width: 31px;
+        height: 31px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: #faeaf4;
+        color: var(--pink);
+      }
+      .scenario strong {
+        display: block;
+        font-size: 12px;
+      }
+      .scenario small {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .drop {
+        display: block;
+        margin-top: 18px;
+        border: 1px dashed #ceabc1;
+        border-radius: 12px;
+        text-align: center;
+        padding: 20px 10px;
+        background: #fffafd;
+        cursor: pointer;
+      }
+      .drop.drag {
+        background: #f9e1f0;
+        border-color: var(--pink);
+      }
+      .drop strong {
+        display: block;
+        font-size: 12px;
+      }
+      .drop span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      input[type="file"] {
+        display: none;
+      }
+      .custom {
+        margin-top: 14px;
+        font-size: 12px;
+      }
+      .custom summary {
+        cursor: pointer;
+        color: var(--plum);
+        font-weight: 600;
+      }
+      .custom textarea {
+        width: 100%;
+        height: 148px;
+        margin: 10px 0;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px;
+        font:
+          11px/1.5 Consolas,
+          monospace;
+        resize: vertical;
+      }
+      .custom button {
+        width: 100%;
+        font-size: 12px;
+      }
+      .right {
+        min-width: 0;
+        display: grid;
+        gap: 18px;
+      }
+      .telemetry {
+        padding: 24px;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      .panel-head h2 {
+        font-size: 18px;
+        margin: 0;
+      }
+      .runtime {
+        background: #f8f4f7;
+        color: var(--muted);
+        font-size: 10px;
+        border-radius: 6px;
+        padding: 4px 8px;
+      }
+      .scan-state {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 12px;
+        min-height: 22px;
+      }
+      .spinner {
+        width: 13px;
+        height: 13px;
+        border: 2px solid #ead9e3;
+        border-top-color: var(--pink);
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+        display: none;
+      }
+      .busy .spinner {
+        display: inline-block;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .overview {
+        display: grid;
+        grid-template-columns: 180px minmax(0, 1fr);
+        gap: 22px;
+        align-items: center;
+        margin: 18px 0;
+      }
+      .gauge {
+        --score: 0;
+        --tone: var(--pink);
+        width: 170px;
+        height: 170px;
+        background: conic-gradient(
+          var(--tone) calc(var(--score) * 1%),
+          #f2e8ef 0
+        );
+        border-radius: 50%;
+        padding: 12px;
+        display: grid;
+        place-items: center;
+        transition: background 0.3s;
+      }
+      .gauge-inner {
+        background: white;
+        border-radius: 50%;
+        width: 146px;
+        height: 146px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+      }
+      .gauge strong {
+        font-size: 43px;
+        font-weight: 750;
+        line-height: 1.1;
+      }
+      .gauge small {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 7px;
+      }
+      .summary-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--muted);
+      }
+      .summary-value {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 3px 0 10px;
+      }
+      .latency {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .chip {
+        font-size: 11px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 5px 8px;
+        color: var(--muted);
+      }
+      .banner {
+        border: 1px solid var(--line);
+        background: #fbf7fa;
+        border-radius: 12px;
+        padding: 15px 17px;
+      }
+      .banner strong {
+        display: block;
+        font-size: 14px;
+        margin-bottom: 3px;
+      }
+      .banner p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0;
+      }
+      .banner.safe {
+        background: #edf9f2;
+        border-color: #bce5cf;
+        color: var(--green);
+      }
+      .banner.warning {
+        background: #fff9eb;
+        border-color: #efd395;
+        color: var(--amber);
+      }
+      .banner.critical {
+        background: #fff0f2;
+        border-color: #f4bdc6;
+        color: var(--red);
+      }
+      .banner.safe p,
+      .banner.warning p,
+      .banner.critical p {
+        color: inherit;
+      }
+      .xai {
+        padding: 24px;
+      }
+      .subcopy {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 5px 0 16px;
+      }
+      .empty {
+        padding: 32px 12px;
+        text-align: center;
+        border: 1px dashed var(--line);
+        border-radius: 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .chart-wrap {
+        height: 185px;
+        margin-bottom: 16px;
+        display: none;
+      }
+      .reason-list {
+        display: grid;
+        gap: 10px;
+      }
+      .reason {
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        padding: 12px;
+      }
+      .reason-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 650;
+      }
+      .shap-number {
+        color: var(--red);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .shap-number.negative {
+        color: var(--green);
+      }
+      .reason p {
+        color: var(--muted);
+        font-size: 11px;
+        margin: 6px 0;
+      }
+      .bar-track {
+        height: 4px;
+        background: #f4eaf1;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+      .bar-fill {
+        height: 100%;
+        background: var(--pink);
+        border-radius: 3px;
+      }
+      .benchmark {
+        padding: 24px;
+      }
+      .table-scroll {
+        overflow-x: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-weight: 500;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 12px 8px;
+        border-bottom: 1px solid #f3edf1;
+      }
+      tbody tr.selected {
+        background: #fff3fa;
+        font-weight: 650;
+        color: var(--plum);
+      }
+      .error {
+        background: #fff0f2;
+        color: #a91732;
+        padding: 12px;
+        border-radius: 9px;
+        font-size: 12px;
+        margin-top: 12px;
+        display: none;
+      }
+      .warnings {
+        margin-top: 14px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .warnings ul {
+        padding-left: 17px;
+      }
+      .foot {
+        font-size: 11px;
+        color: var(--muted);
+        margin: 22px 0 0;
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+      }
+      .foot a {
+        color: var(--pink);
+      }
+      .wallet-open {
+        color: var(--green);
+        font-weight: 650;
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      @media (max-width: 960px) {
+        .layout {
+          grid-template-columns: 340px minmax(0, 1fr);
+        }
+        .overview {
+          grid-template-columns: minmax(0, 1fr);
+          text-align: center;
+        }
+        .gauge {
+          margin: auto;
+        }
+        .latency {
+          justify-content: center;
+        }
+        .telemetry,
+        .xai,
+        .benchmark {
+          padding: 19px;
+        }
+      }
+      @media (max-width: 720px) {
+        .topbar {
+          padding: 14px 18px;
+          min-height: 74px;
+        }
+        .brand strong {
+          font-size: 16px;
+        }
+        .brand small {
+          font-size: 10px;
+        }
+        .system {
+          max-width: 115px;
+          font-size: 10px;
+        }
+        main {
+          padding: 24px 16px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          margin-bottom: 20px;
+        }
+        .phone {
+          max-width: 310px;
+        }
+        .overview {
+          grid-template-columns: 160px minmax(0, 1fr);
+          text-align: left;
+          gap: 12px;
+        }
+        .gauge {
+          width: 150px;
+          height: 150px;
+          padding: 10px;
+        }
+        .gauge-inner {
+          width: 130px;
+          height: 130px;
+        }
+        .latency {
+          justify-content: flex-start;
+        }
+        .summary-value {
+          font-size: 17px;
+        }
+        .left {
+          padding: 18px;
+        }
+        .phone-body {
+          min-height: 365px;
+        }
+      }
+      @media (max-width: 380px) {
+        .overview {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .latency {
+          justify-content: center;
+        }
+        .runtime {
+          display: none;
+        }
+        .brand small {
+          max-width: 160px;
+        }
+        .system {
+          max-width: 85px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-mode="simulation" data-stage="launch">
+    <header>
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true">⛨</div>
+          <div>
+            <strong>Pre-Flight AI Guard</strong
+            ><small>Kiểm tra ứng dụng trước khi mở ví</small>
+          </div>
+        </div>
+        <div class="system">
+          <span class="dot" id="health-dot"></span
+          ><span id="health-text">Đang kết nối hệ thống</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Mở ví an tâm hơn.</h1>
+        <p>
+          Nhận diện tín hiệu chiếm quyền Trợ năng từ ứng dụng mang tên công cụ
+          AI.
+        </p>
+      </div>
+      <nav class="mode-tabs" aria-label="Chế độ kiểm tra">
+<button id="mode-simulation" class="active" aria-pressed="true">A · Mô phỏng AI</button>
+<button id="mode-static" aria-pressed="false">B · Kiểm tra APK thật</button>
+</nav>
+<p id="mode-disclosure" class="disclosure">synthetic_v1 · Điểm AI và SHAP được đánh giá trên dữ liệu tổng hợp. Chỉ chặn trong ví mô phỏng.</p>
+<nav class="journey" aria-label="Các bước bảo vệ">
+<button data-stage="launch" aria-current="step"><b>01</b> Chuẩn bị mở ví</button>
+<button data-stage="scan"><b>02</b> Kiểm tra</button>
+<button data-stage="results"><b>03</b> Kết quả &amp; giải thích</button>
+<button data-stage="remediation"><b>04</b> Hướng xử lý</button>
+</nav>
+<div class="layout" id="simulation-layout">
+        <section class="panel left" aria-label="Mô phỏng ví và chọn ứng dụng">
+          <div class="phone">
+            <div class="island"></div>
+            <div class="phone-top">
+              <div class="phone-status">
+                <span>9:41</span><span>▰ ▰ 100%</span>
+              </div>
+              <div class="wallet-brand">
+                Pre-Flight Wallet <span>Ví mô phỏng</span>
+              </div>
+            </div>
+            <div class="phone-body">
+              <p class="greeting">Xin chào, Minh Anh</p>
+              <div class="balance">
+                <small>Số dư ví mô phỏng</small
+                ><strong id="balance">••••••••</strong
+                ><span>Kiểm tra bảo mật trước khi hiển thị</span>
+              </div>
+              <div class="app-card">
+                <div class="app-icon" aria-hidden="true">✧</div>
+                <div>
+                  <strong id="app-name">Chưa chọn ứng dụng</strong
+                  ><small id="app-meta"
+                    >Chọn kịch bản hoặc tải APK bên dưới</small
+                  >
+                </div>
+              </div>
+              <div class="phone-notice" id="phone-notice" role="status">
+                Ví đang chờ kiểm tra trước khi mở.
+              </div>
+              <button class="primary wallet-button" id="wallet-button" disabled>
+                Mở ví mô phỏng
+              </button>
+            </div>
+            <div class="home-bar"></div>
+          </div>
+          <h2 class="section-title">Ứng dụng cần kiểm tra</h2>
+          <div class="scenarios">
+            <button class="scenario" data-scenario="benign_ai_photo">
+              <span class="symbol" aria-hidden="true">▧</span
+              ><span
+                ><strong>AI chỉnh ảnh · mô phỏng lành tính</strong
+                ><small>Máy ảnh, thu âm và kết nối mạng</small></span
+              ></button
+            ><button
+              class="scenario"
+              data-scenario="fake_ai_trojan_accessibility"
+            >
+              <span class="symbol" aria-hidden="true">♬</span
+              ><span
+                ><strong>AI Voice Pro · mô phỏng nghi ngờ</strong
+                ><small>Trợ năng, lớp phủ và xử lý SMS</small></span
+              ></button
+            ><button class="scenario" data-scenario="stealth_overlay_malware">
+              <span class="symbol" aria-hidden="true">◈</span
+              ><span
+                ><strong>Trojan ngân hàng · mô phỏng</strong
+                ><small
+                  >Chiếm giao diện qua Trợ năng, không dùng SMS</small
+                ></span
+              >
+            </button>
+          </div>
+          <details class="custom">
+            <summary>Mô phỏng tùy chỉnh &amp; tương thích cũ</summary>
+            <p class="scope-note">Scanner 35 chiều bên dưới chỉ dùng synthetic_v1 để tương thích. Chọn chế độ B để xem bằng chứng static_v2 không có điểm malware.</p>
+            <label class="drop" id="drop-zone" tabindex="0" role="button" for="apk-file"><strong>APK thử nghiệm · scanner cũ</strong><span>Chỉ mô phỏng với model tổng hợp · tối đa 25 MiB</span></label>
+            <input id="apk-file" type="file" accept=".apk" hidden>
+            <span id="upload-name" class="subcopy" aria-live="polite"></span>
+            <label class="sr" for="custom-json">Cấu hình ứng dụng JSON</label
+            ><textarea id="custom-json" spellcheck="false">
+{"app_name":"AI thử nghiệm","permissions":["CAMERA","INTERNET"],"api_calls":["HttpURLConnection"],"min_sdk_version":29}</textarea
+            ><button class="secondary" id="custom-button">
+              Quét cấu hình tùy chỉnh
+            </button>
+          </details>
+          <div class="error" id="error" role="alert"></div>
+        </section>
+        <div class="right">
+<section class="panel launch-card stage-launch">
+<p class="eyebrow">PRE-FLIGHT SECURITY</p><h2>Kiểm tra ứng dụng<br>trước khi mở ví</h2>
+<p>Chọn ứng dụng ở bên trái. Mô hình trả điểm rủi ro và SHAP, sau đó ví mô phỏng cho phép mở, yêu cầu xác minh hoặc giữ thao tác.</p>
+<div class="launch-facts"><strong>01</strong><span>Chọn kịch bản AI</span><strong>02</strong><span>Xem bằng chứng và lý do</span><strong>03</strong><span>Chọn cách xử lý phù hợp</span></div>
+<p class="scope-note">Bản demo không kết nối MoMo, không truy cập tài khoản và không khóa ví ngoài trình duyệt.</p>
+</section>
+<section class="panel progress-card stage-scan"><span class="spinner"></span><h2>Đang thực hiện Pre-Flight</h2><p>Đang chờ phản hồi thực tế từ API. Thời gian toàn yêu cầu được đo riêng với thời gian suy luận.</p></section>
+          <section class="panel telemetry stage-results" id="scan-screen">
+            <div class="panel-head">
+              <h2>Kết quả kiểm tra</h2>
+              <span class="runtime" id="runtime">ONNX Runtime · CPU</span>
+            </div>
+            <div class="scan-state" id="scan-state" aria-live="polite">
+              <span class="spinner"></span
+              ><span id="scan-text">Sẵn sàng tiếp nhận ứng dụng</span>
+            </div>
+            <div class="overview">
+              <div class="gauge" id="gauge">
+                <div class="gauge-inner">
+                  <strong id="risk-score">-</strong
+                  ><small>Điểm rủi ro / 100</small>
+                </div>
+              </div>
+              <div>
+                <span class="summary-label">Mức đánh giá</span>
+                <div class="summary-value" id="threat-label">
+                  Chưa có kết quả
+                </div>
+                <div class="latency">
+                  <span class="chip" id="latency">Chưa đo suy luận</span
+                  ><span class="chip" id="model-name">Đang nạp mô hình</span>
+                </div>
+                <p class="subcopy" id="scan-detail">
+                  35 đặc trưng quyền, API và metadata.
+                </p>
+              </div>
+            </div>
+            <div class="banner" id="action-banner" role="status">
+              <strong id="action-title">Kiểm tra trước khi mở ví</strong>
+              <p id="action-description">
+                Chọn một ứng dụng để nhận đánh giá và giải thích.
+              </p>
+            </div>
+            <div class="warnings" id="warnings"></div>
+          </section>
+          <section class="panel xai stage-results" id="explain-screen">
+            <div class="panel-head">
+              <h2>Vì sao có đánh giá này?</h2>
+              <span class="runtime" id="shap-method">SHAP</span>
+            </div>
+            <p class="subcopy" id="shap-note">
+              Đóng góp thực tế của từng đặc trưng vào dự đoán mô hình.
+            </p>
+            <div class="empty" id="xai-empty">
+              Kết quả giải thích sẽ xuất hiện sau khi quét.
+            </div>
+            <div class="chart-wrap" id="chart-wrap">
+              <canvas
+                id="shap-chart"
+                aria-label="Biểu đồ đóng góp SHAP"
+              ></canvas>
+            </div>
+            <div class="reason-list" id="reasons"></div>
+          </section>
+          <section class="panel benchmark stage-results">
+            <div class="panel-head">
+              <h2>Đối chiếu mô hình</h2>
+              <span class="runtime">5.000 mẫu tổng hợp</span>
+            </div>
+            <p class="subcopy">
+              FNR là tỷ lệ bỏ sót. Thời gian đo riêng suy luận ONNX sau khởi
+              động.
+            </p>
+            <div class="table-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Mô hình</th>
+                    <th>F1</th>
+                    <th>AUC</th>
+                    <th>FNR</th>
+                    <th>ONNX</th>
+                    <th>p99</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-rows"></tbody>
+              </table>
+            </div>
+            <p class="subcopy" id="benchmark-note">
+              Đang đọc báo cáo benchmark.
+            </p>
+          </section>
+        </div>
+      </div>
+<section id="static-layout" class="inspection-layout" hidden>
+<div class="panel inspection-input">
+<p class="eyebrow">STATIC INSPECTION</p><h2>APK được đọc,<br>không được chạy</h2>
+<p>Kiểm tra khai báo quyền, dịch vụ Trợ năng và tham chiếu API. Không có classifier malware ở chế độ này.</p>
+<label class="drop" id="static-drop" for="static-file" tabindex="0" role="button"><strong>Chọn hoặc kéo thả APK</strong><span>Tối đa 25 MiB · chỉ phân tích tĩnh</span></label>
+<input id="static-file" type="file" accept=".apk" hidden>
+<p id="static-upload-name" class="subcopy" aria-live="polite"></p>
+<div id="static-error" class="error" role="alert"></div>
+<p class="scope-note">Parser chạy trong tiến trình riêng; tệp không được cài hoặc thực thi. Trang demo không xác minh chữ ký nhà phát hành.</p>
+</div>
+<div class="right">
+<section class="panel launch-card stage-launch"><p class="eyebrow">BẰNG CHỨNG TĨNH</p><h2>Biết điều gì đã khai báo.<br>Giữ rõ điều chưa biết.</h2><p>Kết quả gồm metadata và 32 quan sát PRESENT, ABSENT hoặc UNKNOWN. Một dịch vụ Trợ năng hợp lệ không đồng nghĩa với malware.</p><p class="scope-note">Phase 11: chưa đủ corpus APK có nhãn để huấn luyện classifier static_v2. Không chuyển 32 trường sang mô hình 35 hoặc 470 chiều.</p></section>
+<section class="panel progress-card stage-scan"><span class="spinner"></span><h2>Đang đọc APK trong tiến trình riêng</h2><p>Cần thời gian đọc manifest, resource và DEX. Không phải phép suy luận ONNX dưới 50 ms.</p></section>
+<section class="panel static-summary stage-results"><div class="panel-head"><h2>Kết quả kiểm tra tĩnh</h2><span class="runtime">static_v2 · 32 trường</span></div><div id="static-status" class="banner warning"><strong>Chưa có kết quả</strong><p>Chọn tệp APK để bắt đầu.</p></div><div class="latency"><span class="chip" id="static-processing">Chưa đo xử lý</span><span class="chip" id="static-roundtrip">Chưa đo toàn yêu cầu</span></div><dl id="static-metadata" class="metadata"></dl><p id="static-coverage" class="scope-note"></p><button class="secondary remediation-link">Xem hướng xử lý</button></section>
+<section class="panel stage-results static-rules"><div class="panel-head"><h2>Cảnh báo theo quy tắc</h2><span class="runtime">Không phải SHAP</span></div><div id="static-rules"></div></section>
+<section class="panel stage-results feature-panel"><h2>Bằng chứng trích xuất</h2><p class="subcopy">PRESENT: quan sát có. ABSENT: đã xác nhận không có theo định nghĩa. UNKNOWN: chưa đủ dữ liệu, không thay bằng 0.</p><div class="feature-filters" aria-label="Lọc trạng thái"><button data-feature-filter="ALL" class="active">Tất cả</button><button data-feature-filter="PRESENT">Có</button><button data-feature-filter="ABSENT">Không có</button><button data-feature-filter="UNKNOWN">Chưa biết</button></div><div id="static-features"></div></section>
+</div></section>
+<section class="panel remediation-screen" id="remediation-screen" hidden><p class="eyebrow">HƯỚNG XỬ LÝ</p><h2>Xác minh trước khi tiếp tục</h2><p id="remediation-context"></p><ol><li><strong>Đối chiếu ứng dụng.</strong> Kiểm tra nguồn tải và nhà phát hành chính thức. Tên có AI không chứng minh ứng dụng hợp lệ hoặc độc hại.</li><li><strong>Xem quyền và Trợ năng.</strong> Xác minh mục đích sử dụng trước khi thay đổi công cụ hỗ trợ mà bạn đang cần.</li><li><strong>Giữ thao tác khi còn nghi ngờ.</strong> Nhờ người tin cậy hỗ trợ; không chia sẻ mã OTP hoặc thông tin tài khoản theo yêu cầu của ứng dụng lạ.</li></ol><p class="scope-note">Đây là hướng dẫn. Trang web không thay đổi quyền Android, gỡ ứng dụng hoặc khóa tài khoản thật.</p><button class="primary" id="back-results">Quay lại kết quả</button></section>
+      <footer class="foot">
+        Nguyên mẫu nghiên cứu trên dữ liệu tổng hợp. Quyết định mở ví trong
+        trang này là mô phỏng. Tệp APK được đọc tĩnh, không được cài hay chạy.
+        Điểm mô hình cần kiểm định thêm trên APK thực tế trước khi tích hợp
+        Android.
+      </footer>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let busy = false,
+        ready = false,
+        current = null,
+        chart = null;
+      const labels = {
+        SAFE: "An toàn theo mô hình mô phỏng",
+        WARNING: "Cần xác minh thêm",
+        CRITICAL_BLOCK: "Rủi ro cao · chặn ví mô phỏng",
+      };
+      function setBusy(value) {
+        busy = value;
+        document
+          .querySelectorAll("[data-scenario],#custom-button")
+          .forEach((button) => (button.disabled = value || !ready));
+        $("scan-state").classList.toggle("busy", value);
+        $("wallet-button").disabled = true;
+        $("scan-text").textContent = value
+          ? "Đang trích xuất tín hiệu và suy luận mô hình…"
+          : "Đã hoàn tất kiểm tra";
+        if (value) $("error").style.display = "none";
+      }
+      function clearResult() {
+        current = null;
+        $("risk-score").textContent = "-";
+        $("gauge").style.setProperty("--score", 0);
+        $("threat-label").textContent = "Chưa có kết quả";
+        $("threat-label").style.color = "var(--muted)";
+        $("latency").textContent = "Chưa đo suy luận";
+        $("scan-detail").textContent = "Cần hoàn tất một lượt kiểm tra mới.";
+        $("action-banner").className = "banner warning";
+        $("action-title").textContent = "Tạm giữ luồng mở ví";
+        $("action-description").textContent = "Đang chờ kết quả kiểm tra mới.";
+        $("reasons").replaceChildren();
+        $("warnings").replaceChildren();
+        $("xai-empty").style.display = "block";
+        $("chart-wrap").style.display = "none";
+        if (chart) {
+          chart.destroy();
+          chart = null;
+        }
+      }
+      function showError(message) {
+        clearResult();
+        $("error").textContent = message;
+        $("error").style.display = "block";
+        $("scan-text").textContent = "Kiểm tra chưa hoàn tất";
+        current = null;
+        $("wallet-button").disabled = true;
+        $("balance").textContent = "••••••••";
+        $("phone-notice").textContent =
+          "Cần hoàn tất kiểm tra trước khi mở ví.";
+        $("phone-notice").className = "phone-notice blocked";
+      }
+      async function jsonResponse(response) {
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail =
+            typeof body.detail === "string"
+              ? body.detail
+              : "Dữ liệu chưa hợp lệ hoặc dịch vụ chưa sẵn sàng.";
+          throw new Error(detail);
+        }
+        return body;
+      }
+      async function scan(endpoint, options, selected) {
+        if (busy || !ready) return;
+        setBusy(true);
+        clearResult();
+        $("balance").textContent = "••••••••";
+        $("phone-notice").className = "phone-notice";
+        $("phone-notice").textContent =
+          "Đang kiểm tra ứng dụng trước khi mở ví…";
+        document
+          .querySelectorAll("[data-scenario]")
+          .forEach((button) =>
+            button.classList.toggle(
+              "selected",
+              button.dataset.scenario === selected,
+            ),
+          );
+        window.dispatchEvent(new CustomEvent("simulation-start"));
+        const requestStarted = performance.now();
+        let result = null;
+        try {
+          result = await jsonResponse(await fetch(endpoint, options));
+        } catch (error) {
+          showError(error.message);
+        } finally {
+          setBusy(false);
+        }
+        if (result) {
+          render(result);
+          window.dispatchEvent(new CustomEvent("simulation-result", {detail: {result, roundtrip: performance.now() - requestStarted}}));
+        }
+        else $("scan-text").textContent = "Kiểm tra chưa hoàn tất";
+      }
+      function render(result) {
+        current = result;
+        const safe = result.threat_level === "SAFE",
+          critical = result.threat_level === "CRITICAL_BLOCK";
+        const tone = safe ? "#087957" : critical ? "#c92a40" : "#d28a17";
+        $("risk-score").textContent = result.risk_score.toFixed(1);
+        $("gauge").style.setProperty("--score", result.risk_score);
+        $("gauge").style.setProperty("--tone", tone);
+        $("threat-label").textContent = labels[result.threat_level];
+        $("threat-label").style.color = tone;
+        $("latency").textContent =
+          result.inference_time_ms.toFixed(3) + " ms · ONNX";
+        $("model-name").textContent = result.model_name;
+        $("scan-detail").textContent =
+          (result.analysis_mode === "SIMULATION"
+            ? "Kịch bản mô phỏng"
+            : result.analysis_mode === "ANDROGUARD"
+              ? "APK · Androguard"
+              : "APK · phân tích dự phòng") +
+          " · Tổng thời gian " +
+          result.total_scan_time_ms.toFixed(1) +
+          " ms";
+        $("app-name").textContent = result.app_name;
+        $("app-meta").textContent = result.package_name;
+        $("action-banner").className =
+          "banner " + (safe ? "safe" : critical ? "critical" : "warning");
+        $("action-title").textContent = safe
+          ? "ALLOW · Cho phép mở ví mô phỏng"
+          : critical
+            ? "BLOCK · KHÓA luồng mở ví mô phỏng"
+            : "VERIFY · Cần xác minh ứng dụng";
+        $("action-description").textContent = result.action_recommended + " Quyết định này chỉ có hiệu lực trong mô phỏng; độ chính xác mới được đánh giá bằng dữ liệu tổng hợp.";
+        $("phone-notice").className =
+          "phone-notice " + (safe ? "safe" : critical ? "blocked" : "");
+        $("phone-notice").textContent = safe
+          ? "Đã kiểm tra. Bạn có thể mở ví mô phỏng."
+          : critical
+            ? "Đã chặn mở ví. Kiểm tra ứng dụng và quyền Trợ năng."
+            : "Tạm giữ luồng mở ví để xác minh thêm.";
+        $("wallet-button").disabled = !result.wallet_allowed;
+        $("scan-text").textContent =
+          "Đã hoàn tất kiểm tra · " + result.scan_id.slice(0, 8);
+        $("xai-empty").style.display = "none";
+        $("reasons").replaceChildren();
+        $("shap-method").textContent = result.explanation.method;
+        $("shap-note").textContent =
+          "Đơn vị SHAP: " +
+          (result.explanation.units === "probability"
+            ? "điểm xác suất"
+            : "log-odds") +
+          ". Dấu + tăng rủi ro, dấu − giảm rủi ro. Sai số tính cộng " +
+          result.explanation.additivity_error.toExponential(1) +
+          ".";
+        const maximum = Math.max(
+          ...result.top_reasons.map((item) => Math.abs(item.shap_value)),
+          0.00001,
+        );
+        result.top_reasons.forEach((item) => {
+          const box = document.createElement("article");
+          box.className = "reason";
+          const head = document.createElement("div");
+          head.className = "reason-head";
+          const title = document.createElement("span");
+          title.textContent = item.label;
+          const number = document.createElement("span");
+          number.className =
+            "shap-number" + (item.shap_value < 0 ? " negative" : "");
+          number.textContent =
+            (item.shap_value >= 0 ? "+" : "") + item.shap_value.toFixed(4);
+          head.append(title, number);
+          const reason = document.createElement("p");
+          reason.textContent = item.reason;
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const bar = document.createElement("div");
+          bar.className = "bar-fill";
+          bar.style.width = (Math.abs(item.shap_value) / maximum) * 100 + "%";
+          bar.style.background = item.shap_value < 0 ? "#087957" : "#a50064";
+          track.append(bar);
+          box.append(head, reason, track);
+          $("reasons").append(box);
+        });
+        if (window.Chart) {
+          if (chart) chart.destroy();
+          $("chart-wrap").style.display = "block";
+          const shown = result.explanation.all_attributions.slice(0, 5);
+          chart = new Chart($("shap-chart"), {
+            type: "bar",
+            data: {
+              labels: shown.map((item) => item.label),
+              datasets: [
+                {
+                  data: shown.map((item) => item.shap_value),
+                  backgroundColor: shown.map((item) =>
+                    item.shap_value >= 0 ? "#a50064" : "#087957",
+                  ),
+                  borderRadius: 4,
+                },
+              ],
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                x: { grid: { color: "#f1e9ee" } },
+                y: { grid: { display: false }, ticks: { font: { size: 10 } } },
+              },
+            },
+          });
+        }
+        $("warnings").replaceChildren();
+        if (result.warnings.length) {
+          const list = document.createElement("ul");
+          result.warnings.forEach((message) => {
+            const li = document.createElement("li");
+            li.textContent = message;
+            list.append(li);
+          });
+          $("warnings").append(list);
+        }
+      }
+      document
+        .querySelectorAll("[data-scenario]")
+        .forEach((button) =>
+          button.addEventListener("click", () =>
+            scan(
+              "/api/simulate-scan",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ scenario_id: button.dataset.scenario }),
+              },
+              button.dataset.scenario,
+            ),
+          ),
+        );
+      async function upload(file) {
+        if (!file) return;
+        if (busy) return;
+        if (!file.name.toLowerCase().endsWith(".apk")) {
+          showError("Hãy chọn tệp .apk.");
+          return;
+        }
+        if (file.size > 25 * 1024 * 1024) {
+          showError("Tệp vượt giới hạn 25 MiB.");
+          return;
+        }
+        $("upload-name").textContent = file.name;
+        const data = new FormData();
+        data.append("file", file);
+        await scan("/api/scan-apk", { method: "POST", body: data }, null);
+        $("apk-file").value = "";
+      }
+      $("apk-file").addEventListener("change", (event) =>
+        upload(event.target.files[0]),
+      );
+      $("drop-zone").addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          $("apk-file").click();
+        }
+      });
+      ["dragenter", "dragover"].forEach((type) =>
+        $("drop-zone").addEventListener(type, (event) => {
+          event.preventDefault();
+          $("drop-zone").classList.add("drag");
+        }),
+      );
+      ["dragleave", "drop"].forEach((type) =>
+        $("drop-zone").addEventListener(type, (event) => {
+          event.preventDefault();
+          $("drop-zone").classList.remove("drag");
+        }),
+      );
+      $("drop-zone").addEventListener("drop", (event) =>
+        upload(event.dataTransfer.files[0]),
+      );
+      $("custom-button").addEventListener("click", () => {
+        try {
+          const custom = JSON.parse($("custom-json").value);
+          scan(
+            "/api/simulate-scan",
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ custom }),
+            },
+            null,
+          );
+        } catch (error) {
+          showError(
+            "JSON chưa đúng cú pháp. Hãy kiểm tra dấu ngoặc và dấu phẩy.",
+          );
+        }
+      });
+      $("wallet-button").addEventListener("click", () => {
+        if (current && current.wallet_allowed) {
+          $("balance").textContent = "12.800.000 đ";
+          $("phone-notice").textContent =
+            "Ví mô phỏng đã mở sau khi kiểm tra bảo mật.";
+          $("phone-notice").className = "phone-notice safe wallet-open";
+        }
+      });
+      async function init() {
+        try {
+          const health = await jsonResponse(await fetch("/api/health"));
+          ready = true;
+          $("health-dot").classList.add("ready");
+          $("health-text").textContent = "Hệ thống sẵn sàng";
+          $("model-name").textContent = health.active_model;
+          health.benchmark.models.forEach((model) => {
+            const row = document.createElement("tr");
+            if (model.name === health.active_model) row.className = "selected";
+            [
+              model.name,
+              (model.f1 * 100).toFixed(1) + "%",
+              model.roc_auc.toFixed(4),
+              (model.fnr * 100).toFixed(1) + "%",
+              model.size_kb.toFixed(1) + " KB",
+              model.latency_p99_ms.toFixed(3) + " ms",
+            ].forEach((value) => {
+              const cell = document.createElement("td");
+              cell.textContent = value;
+              row.append(cell);
+            });
+            $("benchmark-rows").append(row);
+          });
+          $("benchmark-note").textContent =
+            "Mô hình được chọn: " +
+            health.active_model +
+            " · 4.000 mẫu train, 1.000 mẫu test. Các chỉ số phản ánh dữ liệu tổng hợp.";
+        } catch (error) {
+          $("health-text").textContent = "Chưa kết nối được API";
+          showError(error.message);
+        } finally {
+          document
+            .querySelectorAll("[data-scenario],#custom-button")
+            .forEach((button) => (button.disabled = !ready));
+        }
+      }
+      init();
+    </script>
+    <script src="/assets/release.js" defer></script>
+  </body>
+</html>

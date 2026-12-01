@@ -1,0 +1,32 @@
+{
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 1000,
+      "external_network_blocked": true,
+      "javascript_errors": [],
+      "static_and_simulation_separated": true,
+      "xss_prevented": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "external_network_blocked": true,
+      "javascript_errors": [],
+      "static_and_simulation_separated": true,
+      "xss_prevented": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 320,
+      "height": 740,
+      "external_network_blocked": true,
+      "javascript_errors": [],
+      "static_and_simulation_separated": true,
+      "xss_prevented": true,
+      "horizontal_overflow": false
+    }
+  ],
+  "status": "passed"
+}
