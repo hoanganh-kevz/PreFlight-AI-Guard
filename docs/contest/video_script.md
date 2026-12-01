@@ -1,8 +1,8 @@
-# Kịch bản video demo (2 phút 32 giây)
+# Kịch bản video demo (2 phút 33 giây)
 
 Video `release/preflight_demo.mp4` được quay tự động bằng `scripts/record_demo_video.py` trên bản đang chạy trực tuyến https://zuongziy-scamguard.hf.space (1280×720, H.264, phụ đề tiếng Việt). Thuyết minh bằng giọng **VieNeu V4 - Thái Duy Bình**, tốc độ 1,1: 23 câu trong `docs/contest/video_narration.json`, mỗi câu ứng với một phụ đề. Khi quay, mỗi phụ đề được giữ đủ lâu cho câu thoại của nó; mốc thời gian được ghi lại để ghép âm thanh đúng chỗ, không câu nào chồng lên câu sau.
 
-Các mốc dưới đây là ước lượng theo bản 2 phút 23 giây trước đó; bản có thuyết minh dài hơn khoảng 9 giây.
+Các mốc dưới đây là ước lượng theo bản 2 phút 23 giây trước đó; bản có thuyết minh dài hơn khoảng 10 giây.
 
 **0:00-0:15 - Giới thiệu.** "ScamGuard AI · MoMo TechDay 2026 · Chống lừa đảo." Nêu vấn đề: ứng dụng giả mạo "công cụ AI" xin quyền Trợ năng để chiếm phiên thanh toán. Trang Tổng quan hiển thị số liệu lấy từ API (mô hình RandomForest, 3 kịch bản, 32 trường APK).
 

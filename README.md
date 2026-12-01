@@ -112,4 +112,4 @@ Bộ kiểm thử đầy đủ có thể cần dữ liệu nghiên cứu vốn k
 - [Trạng thái phát hành Phase 12](docs/contest/release_report.md)
 - [Kiểm kê và cleanup repository](docs/contest/repository_cleanup_audit.md)
 
-Thư mục `release/` của workspace chứa các PDF, ZIP và MP4 đã tạo tại chỗ. Source ZIP chứa hai PDF và MP4 nhưng không chứa bản sao lồng của chính nó. Các tệp nộp bài đều theo giao diện ScamGuard: `product_guide.pdf` (hướng dẫn 1 trang có link dùng thử), `pitch_deck.pdf` (slide 10 trang) và `preflight_demo.mp4` (video 2 phút 32 giây quay bản trực tuyến, thuyết minh giọng VieNeu).
+Thư mục `release/` của workspace chứa các PDF, ZIP và MP4 đã tạo tại chỗ. Source ZIP chứa hai PDF và MP4 nhưng không chứa bản sao lồng của chính nó. Các tệp nộp bài đều theo giao diện ScamGuard: `product_guide.pdf` (hướng dẫn 1 trang có link dùng thử), `pitch_deck.pdf` (slide 10 trang) và `preflight_demo.mp4` (video 2 phút 33 giây quay bản trực tuyến, thuyết minh giọng VieNeu).

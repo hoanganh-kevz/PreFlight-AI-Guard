@@ -548,6 +548,30 @@ body[data-page="apps"] .disclosure {
 .scanring.failed {
   background: conic-gradient(#e0a03a 0deg 360deg);
 }
+/* Màu theo kết luận của mô hình (data-level do scamguard.js gán). */
+#scanner[data-level="CRITICAL_BLOCK"] .scanring {
+  background: conic-gradient(#ff5c68 0deg 360deg);
+}
+#scanner[data-level="WARNING"] .scanring {
+  background: conic-gradient(#f2a93b 0deg 360deg);
+}
+#scanner[data-level="SAFE"] .scanring {
+  background: conic-gradient(var(--teal) 0deg 360deg);
+}
+#scanner[data-level="CRITICAL_BLOCK"] #scanTitle {
+  color: #ff8a92;
+}
+#scanner[data-level="WARNING"] #scanTitle,
+#scanner[data-level="FAILED"] #scanTitle {
+  color: #ffc46b;
+}
+#scanner[data-level="SAFE"] #scanTitle {
+  color: #6ff2d6;
+}
+.scansteps .tag.neutral {
+  background: #1b4a57;
+  color: #cfe5e6;
+}
 @keyframes sgspin {
   to {
     transform: rotate(360deg);

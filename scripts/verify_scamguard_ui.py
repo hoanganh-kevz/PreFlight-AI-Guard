@@ -38,6 +38,36 @@ SELECTED = re.compile(r"\bselected\b")
 XSS_NAME = "<img src=x onerror=window.injected=true>"
 
 
+RING_RGB = {
+    "CRITICAL_BLOCK": "rgb(255, 92, 104)",
+    "WARNING": "rgb(242, 169, 59)",
+    "SAFE": "rgb(0, 197, 165)",
+}
+VERIFY_APP = {
+    "app_name": "Thu VERIFY",
+    "permissions": [
+        "BIND_ACCESSIBILITY_SERVICE",
+        "INTERNET",
+        "GET_TASKS",
+        "SYSTEM_ALERT_WINDOW",
+    ],
+    "api_calls": ["getRootInActiveWindow", "performGlobalAction"],
+    "can_retrieve_window_content": True,
+}
+
+
+def check_verdict_colors(page: Page, level: str) -> None:
+    """Vòng tiến trình mang màu kết luận; nhãn bước luôn trung tính."""
+    expect(page.locator("#scanner")).to_have_attribute("data-level", level)
+    ring = page.evaluate(
+        "getComputedStyle(document.querySelector('#scanring'))"
+        ".backgroundImage"
+    )
+    assert RING_RGB[level] in ring, (level, ring)
+    for step in ("#step1", "#step2", "#step3"):
+        expect(page.locator(step)).to_have_class("tag neutral")
+
+
 def chrome_path() -> str | None:
     chrome = (
         Path(os.getenv("PROGRAMFILES", "C:/Program Files"))
@@ -167,6 +197,7 @@ def check_viewport(
     expect(page.locator("#percent")).to_have_text("100%")
     expect(page.locator("#scanStatus")).to_contain_text("HOÀN TẤT")
     expect(page.locator("#wallet-button")).to_be_disabled()
+    check_verdict_colors(page, "CRITICAL_BLOCK")
     expect(
         page.locator('[data-scenario="fake_ai_trojan_accessibility"]')
     ).to_have_class(SELECTED)
@@ -190,6 +221,7 @@ def check_viewport(
     expect(page.locator("#rescan")).to_be_disabled()
     expect(page.locator(".scenario.selected")).to_have_count(0)
     expect(page.locator("#scan-screen")).to_be_hidden()
+    assert page.locator("#scanner").get_attribute("data-level") is None
     checks.append("reset_scan")
 
     # 7. Lỗi API (JSON sai schema) không làm kẹt điều hướng.
@@ -199,14 +231,23 @@ def check_viewport(
     expect(body).to_have_attribute("data-stage", "results")
     expect(page.locator("#mode-static")).to_be_enabled()
     expect(page.locator("#static-file")).to_be_enabled()
+    expect(page.locator("#scanner")).to_have_attribute("data-level", "FAILED")
     nav(page, "overview")
     nav(page, "scan")
     checks.append("api_error_does_not_lock_ui")
+
+    # 7b. Kết luận VERIFY: vòng màu cam, ví vẫn khóa.
+    assert custom_scan(page, VERIFY_APP) == 200
+    expect(page.locator("#action-title")).to_contain_text("VERIFY")
+    check_verdict_colors(page, "WARNING")
+    expect(page.locator("#wallet-button")).to_be_disabled()
+    checks.append("verdict_colors")
 
     # 8. Kịch bản lành tính: ví mô phỏng mở được.
     with page.expect_response("**/api/simulate-scan") as response:
         page.locator('[data-scenario="benign_ai_photo"]').click()
     benign = response.value.json()
+    check_verdict_colors(page, "SAFE")
     expect(page.locator("#wallet-button")).to_be_enabled()
     page.locator("#wallet-button").click()
     expect(page.locator("#balance")).to_have_text("12.800.000 đ")
@@ -236,7 +277,7 @@ def check_viewport(
         expect(page.locator("#toast")).to_have_text("Đã sao chép tóm tắt")
         copied = page.evaluate("navigator.clipboard.readText()")
         assert benign["app_name"] in copied, copied
-    expect(page.locator("#historyBox tbody tr")).to_have_count(3)
+    expect(page.locator("#historyBox tbody tr")).to_have_count(4)
     shot(page, folder, f"{width}-report-simulation")
     page.locator("#clearHistory").click()
     page.locator("#modalActions .btn.danger").click()

@@ -229,8 +229,10 @@
       node.textContent = label;
     });
   }
+  const scanner = $("#scanner");
   function ringIdle() {
     clearInterval(ringTimer);
+    delete scanner.dataset.level;
     ring.classList.remove("busy", "failed");
     ring.style.setProperty("--angle", "0deg");
     $("#percent").textContent = "0%";
@@ -242,6 +244,7 @@
   function ringBusy() {
     clearInterval(ringTimer);
     const started = performance.now();
+    delete scanner.dataset.level;
     ring.classList.remove("failed");
     ring.classList.add("busy");
     ring.style.setProperty("--angle", "0deg");
@@ -267,10 +270,14 @@
     $("#scanStatus").textContent = "HOÀN TẤT · " + roundtrip.toFixed(0) + " ms";
     $("#scanTitle").textContent = RESULT_TITLES[result.threat_level] || "Đã có kết quả";
     $("#scanDesc").textContent = "Kết quả từ mô hình " + result.model_name + " cho " + result.app_name + ". Điểm chỉ phản ánh dữ liệu tổng hợp.";
-    setSteps("", "Hoàn tất");
+    // Màu vòng và tiêu đề theo kết luận (BLOCK đỏ, VERIFY cam, ALLOW xanh);
+    // nhãn bước chỉ báo đã xử lý xong nên dùng màu trung tính.
+    scanner.dataset.level = result.threat_level;
+    setSteps("neutral", "Hoàn tất");
   }
   function ringFailed() {
     clearInterval(ringTimer);
+    scanner.dataset.level = "FAILED";
     ring.classList.remove("busy");
     ring.classList.add("failed");
     ring.style.setProperty("--angle", "0deg");
