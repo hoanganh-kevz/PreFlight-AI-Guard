@@ -1,0 +1,31 @@
+{
+  "voice": "Thái Duy Bình",
+  "engine": "VieNeu V4",
+  "speed": 1.1,
+  "note": "Mỗi câu ứng với một phụ đề trong scripts/record_demo_video.py, theo đúng thứ tự.",
+  "lines": [
+    "Xin chào. Đây là ScamGuard AI, sản phẩm dự thi MoMo TechDay 2026, chủ đề chống lừa đảo.",
+    "Nhiều ứng dụng giả danh công cụ AI dụ người dùng bật quyền Trợ năng, rồi chiếm quyền điều khiển khi họ mở ví điện tử.",
+    "Trang tổng quan lấy số liệu trực tiếp từ máy chủ: mô hình đang chạy, các kịch bản thử và số trường bằng chứng.",
+    "Ở màn hình quét bảo mật, chiếc điện thoại mô phỏng giữ ví ở trạng thái chờ cho tới khi kiểm tra xong.",
+    "Chọn ứng dụng AI Voice Pro. Mô hình AI chấm điểm ngay trên máy chủ và quyết định chặn, ví bị khóa.",
+    "Điểm rủi ro từ 0 đến 100 do mô hình ONNX tính ra. Theo ngưỡng, hệ thống cho phép, yêu cầu xác minh hoặc chặn.",
+    "Phần giải thích SHAP cho biết lý do: quyền Trợ năng, thao tác toàn cục và đọc định danh thiết bị đã đẩy điểm rủi ro lên cao.",
+    "Người dùng được dẫn tới hướng xử lý: xác minh nhà phát hành, kiểm tra quyền Trợ năng, và không chia sẻ mã OTP.",
+    "Checklist bốn bước giúp họ tự xử lý ngay trên điện thoại của mình.",
+    "Với ứng dụng chỉnh ảnh hợp lệ, kết quả là cho phép, và nút mở ví được bật.",
+    "Ví mô phỏng mở ra sau khi vượt qua bước kiểm tra bảo mật.",
+    "Mẫu trojan ngân hàng dùng Trợ năng và lớp phủ, dù không dùng SMS, vẫn bị chặn.",
+    "Ở trang phân tích ứng dụng, ScamGuard đọc tĩnh tệp APK thật, không cài đặt và không chạy tệp.",
+    "Kết quả gồm ba mươi hai trường bằng chứng. Ở đây, khai báo Trợ năng được phát hiện, kèm cảnh báo theo quy tắc.",
+    "Có thể lọc theo trạng thái có, không có, hoặc chưa biết, để xem nguồn của từng bằng chứng.",
+    "Khi thiếu dữ liệu, hệ thống ghi là chưa xác định, và không bao giờ kết luận là an toàn.",
+    "Trang báo cáo tổng hợp các yếu tố ảnh hưởng nhất, hồ sơ phân tích, và cho phép xuất báo cáo dạng JSON.",
+    "Lịch sử quét được lưu ngay trên trình duyệt của từng người dùng.",
+    "Trang giới thiệu trình bày vấn đề, giải pháp và người dùng mục tiêu.",
+    "Bảng đối chiếu cho thấy sản phẩm thuộc chủ đề chống lừa đảo và an ninh mạng, với AI là thành phần cốt lõi.",
+    "Và đây là nơi AI hoạt động: mô hình RandomForest chạy ONNX chấm điểm, còn SHAP giải thích từng lý do.",
+    "Bạn có thể dùng thử trực tuyến tại địa chỉ trên màn hình. Mã nguồn có trên GitHub.",
+    "Lưu ý: mô hình hiện học trên dữ liệu tổng hợp, và ví chỉ mở trong môi trường mô phỏng. Cảm ơn bạn đã theo dõi."
+  ]
+}

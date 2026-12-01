@@ -1,6 +1,8 @@
-# Kịch bản video demo (2 phút 23 giây)
+# Kịch bản video demo (2 phút 32 giây)
 
-Video `release/preflight_demo.mp4` được quay tự động bằng `scripts/record_demo_video.py` trên bản đang chạy trực tuyến https://zuongziy-scamguard.hf.space (1280×720, H.264, phụ đề tiếng Việt, không có âm thanh). Có thể thu thêm giọng thuyết minh theo các phụ đề dưới đây.
+Video `release/preflight_demo.mp4` được quay tự động bằng `scripts/record_demo_video.py` trên bản đang chạy trực tuyến https://zuongziy-scamguard.hf.space (1280×720, H.264, phụ đề tiếng Việt). Thuyết minh bằng giọng **VieNeu V4 - Thái Duy Bình**, tốc độ 1,1: 23 câu trong `docs/contest/video_narration.json`, mỗi câu ứng với một phụ đề. Khi quay, mỗi phụ đề được giữ đủ lâu cho câu thoại của nó; mốc thời gian được ghi lại để ghép âm thanh đúng chỗ, không câu nào chồng lên câu sau.
+
+Các mốc dưới đây là ước lượng theo bản 2 phút 23 giây trước đó; bản có thuyết minh dài hơn khoảng 9 giây.
 
 **0:00-0:15 - Giới thiệu.** "ScamGuard AI · MoMo TechDay 2026 · Chống lừa đảo." Nêu vấn đề: ứng dụng giả mạo "công cụ AI" xin quyền Trợ năng để chiếm phiên thanh toán. Trang Tổng quan hiển thị số liệu lấy từ API (mô hình RandomForest, 3 kịch bản, 32 trường APK).
 
@@ -20,9 +22,12 @@ Video `release/preflight_demo.mp4` được quay tự động bằng `scripts/re
 
 ## Quay lại video
 
+1. Tạo 23 file thoại `01.mp3` ... `23.mp3` bằng VieNeu theo `docs/contest/video_narration.json`, đặt vào `release/video_source/narration/` cùng `durations.json` (danh sách thời lượng từng câu, tính bằng giây).
+2. Quay và ghép tiếng:
+
 ```powershell
 .\.venv\Scripts\python.exe -m playwright install ffmpeg
-.\.venv\Scripts\python.exe scripts\record_demo_video.py
+.\.venv\Scripts\python.exe scripts\record_demo_video.py --narration --ffmpeg <đường_dẫn_ffmpeg.exe>
 ```
 
-Script ghi `release/video_source/preflight_demo.webm` (không commit), sau đó chuyển sang MP4 bằng ffmpeg với lệnh ghi trong đầu script. Giữ tổng thời lượng dưới 3 phút; dùng fixture vô hại trong `data/fixtures/static_v2`, không dùng dữ liệu cá nhân.
+Script ghi `release/video_source/preflight_demo.webm` và `timeline.json` (không commit), ghép từng câu thoại vào đúng mốc phụ đề rồi xuất `release/preflight_demo.mp4`. Không có `--narration` thì video quay theo thời lượng phụ đề mặc định, không có tiếng. Giữ tổng thời lượng dưới 3 phút; dùng fixture vô hại trong `data/fixtures/static_v2`, không dùng dữ liệu cá nhân.

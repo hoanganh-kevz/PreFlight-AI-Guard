@@ -13,7 +13,10 @@ Mặc định quay bản đang chạy trực tuyến trên Hugging Face. Video t
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import subprocess
+import time
 from pathlib import Path
 
 from playwright.sync_api import Page, expect, sync_playwright
@@ -22,6 +25,11 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "release/video_source"
 FIXTURES = ROOT / "data/fixtures/static_v2"
 LIVE_URL = "https://zuongziy-scamguard.hf.space"
+NARRATION_DIR = OUT / "narration"
+# Thời lượng từng câu thoại (giây) và mốc xuất hiện từng phụ đề trong video.
+DURATIONS: list[float] = []
+TIMELINE: list[float] = []
+CLOCK = {"start": 0.0}
 
 CAPTION_JS = """() => {
   const n = document.createElement('div'); n.id = 'demo-caption';
@@ -54,6 +62,7 @@ def record(base_url: str) -> Path:
             record_video_size={"width": 1280, "height": 720},
         )
         page = context.new_page()
+        CLOCK["start"] = time.monotonic()
         page.set_default_timeout(90_000)
         page.goto(base_url, wait_until="networkidle")
         expect(page.locator("#health-text")).to_have_text("Hệ thống sẵn sàng")
@@ -67,6 +76,7 @@ def record(base_url: str) -> Path:
             raise RuntimeError("Playwright không tạo video capture.")
         final_source = OUT / "preflight_demo.webm"
         Path(source).replace(final_source)
+        (OUT / "timeline.json").write_text(json.dumps(TIMELINE), encoding="utf-8")
         return final_source
 
 
@@ -74,6 +84,11 @@ def caption(page: Page, message: str, seconds: float = 5) -> None:
     page.locator("#demo-caption").evaluate(
         "(node, message) => node.textContent = message", message
     )
+    index = len(TIMELINE)
+    TIMELINE.append(round(time.monotonic() - CLOCK["start"], 3))
+    if index < len(DURATIONS):
+        # Giữ phụ đề đủ lâu cho câu thuyết minh tương ứng.
+        seconds = max(seconds, DURATIONS[index] + 0.6)
     page.wait_for_timeout(round(seconds * 1000))
 
 
@@ -244,7 +259,46 @@ def run_story(page: Page) -> None:
     )
 
 
+def mux(ffmpeg: str, video: Path, output: Path) -> None:
+    """Ghép từng câu thuyết minh NN.mp3 vào đúng mốc phụ đề rồi xuất MP4."""
+    timeline = json.loads((OUT / "timeline.json").read_text(encoding="utf-8"))
+    clips = sorted(NARRATION_DIR.glob("[0-9][0-9].mp3"))
+    if len(clips) != len(timeline):
+        raise RuntimeError(f"{len(clips)} câu thoại nhưng {len(timeline)} phụ đề.")
+    command = [ffmpeg, "-y", "-loglevel", "error", "-i", str(video)]
+    for clip in clips:
+        command += ["-i", str(clip)]
+    delays = [
+        f"[{i + 1}:a]adelay={round(start * 1000)}:all=1[a{i}]"
+        for i, start in enumerate(timeline)
+    ]
+    mix = "".join(f"[a{i}]" for i in range(len(clips)))
+    graph = ";".join(delays) + f";{mix}amix=inputs={len(clips)}:normalize=0[voice]"
+    command += [
+        "-filter_complex", graph, "-map", "0:v", "-map", "[voice]",
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23",
+        "-preset", "medium", "-c:a", "aac", "-b:a", "128k",
+        "-movflags", "+faststart", str(output),
+    ]
+    subprocess.run(command, check=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default=LIVE_URL)
-    print(record(parser.parse_args().base_url.rstrip("/")))
+    parser.add_argument(
+        "--narration",
+        action="store_true",
+        help="Dùng release/video_source/narration/durations.json để khớp thoại.",
+    )
+    parser.add_argument("--ffmpeg", help="Đường dẫn ffmpeg để ghép thoại ra MP4.")
+    arguments = parser.parse_args()
+    if arguments.narration:
+        DURATIONS.extend(
+            json.loads((NARRATION_DIR / "durations.json").read_text(encoding="utf-8"))
+        )
+    webm = record(arguments.base_url.rstrip("/"))
+    print(webm)
+    if arguments.ffmpeg:
+        mux(arguments.ffmpeg, webm, ROOT / "release/preflight_demo.mp4")
+        print(ROOT / "release/preflight_demo.mp4")

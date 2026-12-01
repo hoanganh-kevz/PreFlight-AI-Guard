@@ -71,6 +71,7 @@ Dữ liệu huấn luyện `synthetic_v1` do `src/dataset_generator.py` của d�
 
 - Claude Code (Anthropic): ghép giao diện ScamGuard với chức năng có sẵn, viết kiểm thử giao diện và cập nhật tài liệu.
 - ChatGPT (OpenAI).
+- VieNeu V4 (giọng Thái Duy Bình): đọc lời thuyết minh cho video demo; lời thoại tại `docs/contest/video_narration.json`.
 
 ## API
 
@@ -111,4 +112,4 @@ Bộ kiểm thử đầy đủ có thể cần dữ liệu nghiên cứu vốn k
 - [Trạng thái phát hành Phase 12](docs/contest/release_report.md)
 - [Kiểm kê và cleanup repository](docs/contest/repository_cleanup_audit.md)
 
-Thư mục `release/` của workspace chứa các PDF, ZIP và MP4 đã tạo tại chỗ. Source ZIP chứa hai PDF và MP4 nhưng không chứa bản sao lồng của chính nó. Các tệp nộp bài đều theo giao diện ScamGuard: `product_guide.pdf` (hướng dẫn 1 trang có link dùng thử), `pitch_deck.pdf` (slide 10 trang) và `preflight_demo.mp4` (video 2 phút 23 giây quay bản trực tuyến).
+Thư mục `release/` của workspace chứa các PDF, ZIP và MP4 đã tạo tại chỗ. Source ZIP chứa hai PDF và MP4 nhưng không chứa bản sao lồng của chính nó. Các tệp nộp bài đều theo giao diện ScamGuard: `product_guide.pdf` (hướng dẫn 1 trang có link dùng thử), `pitch_deck.pdf` (slide 10 trang) và `preflight_demo.mp4` (video 2 phút 32 giây quay bản trực tuyến, thuyết minh giọng VieNeu).
